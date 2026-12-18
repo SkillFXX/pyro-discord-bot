@@ -7,6 +7,9 @@ const analyticsService = require('../../services/analyticsService');
 // Memory caches to avoid DB spam
 const xpCooldowns = new Map();
 const messageLog = new Map(); // For anti-spam and duplicate detection: userId -> array of message objects
+// One spam "episode" per user and rule: it is sanctioned once, then the rest of the burst is only deleted.
+const spamEpisodes = new Map(); // `${userId}:${ruleId}` -> { lastSpamAt }
+const MIN_EPISODE_MS = 15000;
 
 // Periodic cleanup every 5 minutes to prevent memory leaks from inactive users
 setInterval(() => {
@@ -24,6 +27,12 @@ setInterval(() => {
       messageLog.delete(userId);
     } else {
       messageLog.set(userId, recent);
+    }
+  }
+  // 3. Prune finished spam episodes
+  for (const [key, episode] of spamEpisodes.entries()) {
+    if (now - episode.lastSpamAt > 5 * 60000) {
+      spamEpisodes.delete(key);
     }
   }
 }, 300000).unref();
@@ -166,7 +175,8 @@ async function handleAutomod(message, client) {
     messageLog.set(userId, []);
   }
   const userMessages = messageLog.get(userId);
-  userMessages.push({ content, fingerprint: messageFingerprint, timestamp: now });
+  const logEntry = { content, fingerprint: messageFingerprint, timestamp: now, message, deleted: false };
+  userMessages.push(logEntry);
   
   // Clean logs older than 30 seconds
   const thirtySecsAgo = now - 30000;
@@ -195,6 +205,8 @@ async function handleAutomod(message, client) {
 
     let triggered = false;
     let reason = '';
+    let burstEntries = []; // Messages of the same burst, deleted together with the triggering one
+    let isContinuation = false; // The user is still spamming after having been sanctioned for it
 
     const parameters = JSON.parse(rule.parameters || '[]');
 
@@ -203,8 +215,11 @@ async function handleAutomod(message, client) {
       const intervalMs = (parameters.intervalSeconds || 5) * 1000;
       
       const recentMsgs = cleanedMessages.filter(m => now - m.timestamp < intervalMs);
-      if (recentMsgs.length > maxMsgs) {
+      isContinuation = isSpamEpisodeActive(userId, rule, intervalMs, now);
+      // Once sanctioned, every further message sent in rapid succession belongs to the same burst
+      if (recentMsgs.length > maxMsgs || (isContinuation && recentMsgs.length >= 2)) {
         triggered = true;
+        burstEntries = recentMsgs;
         reason = `Spam détecté (${recentMsgs.length} messages en ${intervalMs / 1000}s)`;
       }
     } 
@@ -218,16 +233,16 @@ async function handleAutomod(message, client) {
       const intervalMs = (parameters.intervalSeconds || 15) * 1000;
 
       const recentMsgs = cleanedMessages.filter(m => now - m.timestamp < intervalMs);
-      let duplicateCount = 0;
-      for (const m of recentMsgs) {
+      const duplicates = recentMsgs.filter(
         // Compare fingerprints: catches text dupes AND image dupes (same attachment URL)
-        if (m.fingerprint && m.fingerprint !== '' && m.fingerprint === messageFingerprint) {
-          duplicateCount++;
-        }
-      }
+        m => m.fingerprint && m.fingerprint !== '' && m.fingerprint === messageFingerprint
+      );
+      const duplicateCount = duplicates.length;
+      isContinuation = isSpamEpisodeActive(userId, rule, intervalMs, now);
 
-      if (duplicateCount >= maxDuplicates) {
+      if (duplicateCount >= maxDuplicates || (isContinuation && duplicateCount >= 2)) {
         triggered = true;
+        burstEntries = duplicates;
         reason = `Messages répétitifs/identiques détectés (${duplicateCount} fois en ${intervalMs / 1000}s)`;
       }
     } 
@@ -314,12 +329,58 @@ async function handleAutomod(message, client) {
         actions = ['delete'];
       }
 
-      await applyAutomodAction(client, message, rule, actions, reason, isThreadStart);
+      const isBurstRule = rule.ruleType === 'spam' || rule.ruleType === 'duplicate';
+      if (isBurstRule) {
+        // Registered synchronously, before any await: messages of the same burst handled concurrently
+        // must see the episode, otherwise each one would be sanctioned on its own.
+        spamEpisodes.set(`${userId}:${rule.id}`, { lastSpamAt: now });
+      }
+
+      if (isContinuation) {
+        // Already sanctioned for this burst: only remove the new messages, no second warn/mute/DM/log
+        actions = actions.filter(a => a === 'delete');
+      }
+
+      const burstMessages = burstEntries.filter(e => !e.deleted && e.message.id !== message.id);
+      burstEntries.forEach(e => { e.deleted = actions.includes('delete'); });
+      await applyAutomodAction(client, message, rule, actions, reason, isThreadStart, {
+        burstMessages: actions.includes('delete') ? burstMessages.map(e => e.message) : [],
+        silent: isContinuation,
+      });
       return true; // Stop processing immediately
     }
   }
 
   return false;
+}
+
+/**
+ * Deletes earlier messages of a burst: one bulk call per channel, single deletes as fallback.
+ * @param {import('discord.js').Message[]} messages
+ */
+async function deleteBurstMessages(messages) {
+  const byChannel = new Map();
+  for (const m of messages) {
+    if (!byChannel.has(m.channelId)) byChannel.set(m.channelId, []);
+    byChannel.get(m.channelId).push(m);
+  }
+
+  for (const group of byChannel.values()) {
+    if (group.length > 1 && typeof group[0].channel?.bulkDelete === 'function') {
+      // filterOld: messages older than 14 days cannot be bulk deleted
+      const done = await group[0].channel.bulkDelete(group, true).catch(() => null);
+      if (done) continue;
+    }
+    await Promise.all(group.map(m => m.delete().catch(() => {})));
+  }
+}
+
+/**
+ * True while the user is still inside a spam/duplicate burst they were already sanctioned for.
+ */
+function isSpamEpisodeActive(userId, rule, intervalMs, now) {
+  const episode = spamEpisodes.get(`${userId}:${rule.id}`);
+  return Boolean(episode) && now - episode.lastSpamAt < Math.max(intervalMs, MIN_EPISODE_MS);
 }
 
 /**
@@ -330,8 +391,11 @@ async function handleAutomod(message, client) {
  * @param {string[]} actions - List of actions to execute ('delete', 'warn', 'mute', 'ban')
  * @param {string} reason - Infraction reason
  * @param {boolean} isThreadStart - If true, 'delete' will delete the entire forum thread instead of just the message
+ * @param {object} [options]
+ * @param {import('discord.js').Message[]} [options.burstMessages] - Earlier messages of the same spam burst, deleted too
+ * @param {boolean} [options.silent] - Only delete: no DM, no moderation log (continuation of an already sanctioned burst)
  */
-async function applyAutomodAction(client, message, rule, actions, reason, isThreadStart = false) {
+async function applyAutomodAction(client, message, rule, actions, reason, isThreadStart = false, { burstMessages = [], silent = false } = {}) {
   let member = message.member;
   const guild = message.guild;
   const channel = message.channel;
@@ -357,9 +421,12 @@ async function applyAutomodAction(client, message, rule, actions, reason, isThre
         await message.delete().catch(() => {});
         messageDeleted = true;
       }
+
+      // The messages that made up the burst before the threshold was crossed
+      await deleteBurstMessages(burstMessages);
     }
 
-    if (!member) {
+    if (silent || !member) {
       return;
     }
 
