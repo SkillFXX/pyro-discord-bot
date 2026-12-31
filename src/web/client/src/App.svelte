@@ -3,6 +3,7 @@
   import { auth, logout } from './stores/auth';
   import { dashboardData } from './stores/data';
   import { preloader, bootstrapApplication } from './stores/preloader';
+  import { hasUnsaved } from './stores/unsaved';
 
   import Toast from './components/Toast.svelte';
   import Header from './components/Header.svelte';
@@ -24,7 +25,14 @@
   import MusicTab from './tabs/MusicTab.svelte';
   import PollsTab from './tabs/PollsTab.svelte';
 
-  let currentTab = 'general';
+  const TABS = ['general', 'customization', 'messages', 'polls', 'moderation', 'automod', 'levels', 'gaming', 'music', 'tickets', 'logs', 'analytics'];
+  const tabFromHash = () => {
+    const id = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    return TABS.includes(id) ? id : null;
+  };
+
+  let currentTab = tabFromHash() || 'general';
+  let menuOpen = false;
   let currentPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
   let isLeaderboard = currentPath === '/leaderboard' || currentPath === '/classement';
 
@@ -48,6 +56,15 @@
     }
   }
 
+  // Keeps the tab in the URL, so that a reload or a shared link comes back to it
+  $: if (typeof window !== 'undefined' && !isLeaderboard && $auth.authenticated) {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}#${currentTab}`);
+  }
+
+  function handleBeforeUnload(e) {
+    if (hasUnsaved()) e.preventDefault();
+  }
+
   onMount(() => {
     updateRoute();
     window.addEventListener('popstate', updateRoute);
@@ -55,6 +72,8 @@
     return () => window.removeEventListener('popstate', updateRoute);
   });
 </script>
+
+<svelte:window on:beforeunload={handleBeforeUnload} />
 
 <Toast />
 
@@ -69,10 +88,10 @@
   <Login navigate={navigateTo} />
 {:else}
   <div class="app-layout">
-    <Header serverName={$dashboardData.serverName || 'Serveur Discord'} on:logout={logout} />
+    <Header serverName={$dashboardData.serverName || 'Serveur Discord'} on:logout={logout} on:menu={() => (menuOpen = !menuOpen)} />
 
     <div class="main-body">
-      <Sidebar bind:currentTab />
+      <Sidebar bind:currentTab bind:open={menuOpen} />
 
       <main class="content-area">
         {#if currentTab === 'general' && $auth.permissions?.isAdmin}
@@ -162,7 +181,6 @@
   .content-area {
     flex: 1;
     padding: 2rem 2.5rem;
-    overflow-y: auto;
     min-width: 0;
   }
 

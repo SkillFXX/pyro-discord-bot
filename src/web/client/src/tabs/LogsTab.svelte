@@ -1,4 +1,5 @@
 <script>
+  import SaveBar from '../components/SaveBar.svelte';
   import { Scroll, Bot, Activity, CheckSquare, Square, Save, Hash, AlertTriangle } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
   import Toggle from '../components/Toggle.svelte';
@@ -6,6 +7,7 @@
   import { dashboardData, saveConfig } from '../stores/data';
 
   let saving = false;
+  let logsForm;
   let showConfirmModal = false;
   let confirmAction = 'enable'; // 'enable' | 'disable'
 
@@ -24,6 +26,7 @@
       newConfig[k.key] = val;
     });
     dashboardData.update((d) => ({ ...d, config: newConfig }));
+    logsForm.dispatchEvent(new Event('change'));
     showConfirmModal = false;
   }
 
@@ -61,7 +64,7 @@
     </div>
   </div>
 
-  <form on:submit|preventDefault={handleSave}>
+  <form bind:this={logsForm} on:submit|preventDefault={handleSave}>
     <!-- Channel selector -->
     <Card id="logs-channel" icon={Hash} title="Salon des Logs" subtitle="Emplacement où seront postés les embeds de journalisation">
       <div style="max-width: 450px;">
@@ -107,12 +110,7 @@
       </Card>
     </div>
 
-    <div style="margin-top: 1.5rem;">
-      <button type="submit" class="btn btn-primary" disabled={saving} style="width: 240px;">
-        <Save size={16} style="vertical-align: middle; margin-right: 6px;" />
-        {saving ? 'Enregistrement...' : 'Enregistrer les Logs'}
-      </button>
-    </div>
+    <SaveBar {saving} label="Enregistrer les Logs" />
   </form>
 
   <!-- Modal d'avertissement pour Tout Activer / Tout Désactiver -->

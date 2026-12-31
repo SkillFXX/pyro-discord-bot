@@ -238,7 +238,7 @@
               type="text"
               value={searchQuery}
               on:input={handleSearchInput}
-              placeholder="Rechercher un membre par pseudo ou niveau..."
+              placeholder="Pseudo ou niveau…"
               class="search-input"
             />
             {#if searchQuery}
@@ -254,7 +254,7 @@
       {#if !searchQuery.trim() && topThree.length >= 3}
         <section class="podium-section" aria-label="Podium des 3 premiers membres">
           <!-- 2nd Place -->
-          <div class="podium-col rank-2">
+          <div class="podium-col place-2">
             <div class="podium-avatar-wrapper silver-glow">
               <img src={topThree[1].avatarUrl} alt={topThree[1].displayName} class="podium-avatar" />
               <div class="podium-badge badge-silver">2</div>
@@ -271,7 +271,7 @@
           </div>
 
           <!-- 1st Place -->
-          <div class="podium-col rank-1">
+          <div class="podium-col place-1">
             <div class="crown-icon">👑</div>
             <div class="podium-avatar-wrapper gold-glow">
               <img src={topThree[0].avatarUrl} alt={topThree[0].displayName} class="podium-avatar" />
@@ -290,7 +290,7 @@
           </div>
 
           <!-- 3rd Place -->
-          <div class="podium-col rank-3">
+          <div class="podium-col place-3">
             <div class="podium-avatar-wrapper bronze-glow">
               <img src={topThree[2].avatarUrl} alt={topThree[2].displayName} class="podium-avatar" />
               <div class="podium-badge badge-bronze">3</div>
@@ -315,7 +315,7 @@
           <span class="col-member">Membre</span>
           <span class="col-level">Niveau</span>
           <span class="col-progress">Progression</span>
-          <span class="col-xp">Expérience (XP)</span>
+          <span class="col-xp">XP</span>
         </div>
 
         {#if data.leaderboard.length === 0}
@@ -360,6 +360,7 @@
                   <div class="member-names">
                     <span class="member-display-name">{user.displayName}</span>
                     <span class="member-username">@{user.username}</span>
+                    <span class="mobile-level">Niveau {user.level}</span>
                   </div>
                 </div>
 
@@ -691,7 +692,7 @@
     background: #1A202E;
   }
 
-  .rank-1 .podium-avatar {
+  .place-1 .podium-avatar {
     width: 90px;
     height: 90px;
   }
@@ -1253,6 +1254,12 @@
   }
 
   /* RESPONSIVE */
+  .mobile-level {
+    display: none;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
   @media (max-width: 850px) {
     .list-header {
       grid-template-columns: 60px 1fr 90px 110px;
@@ -1273,36 +1280,80 @@
       width: 58px;
       height: 58px;
     }
-    .rank-1 .podium-avatar {
+    .place-1 .podium-avatar {
       width: 72px;
       height: 72px;
     }
   }
 
   @media (max-width: 600px) {
-    .list-header {
-      grid-template-columns: 48px 1fr 85px;
-    }
+    .list-header,
     .user-row {
-      grid-template-columns: 48px 1fr 85px;
+      grid-template-columns: 36px minmax(0, 1fr) max-content;
+      column-gap: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    .col-member {
+      min-width: 0;
+    }
+    .member-names {
+      min-width: 0;
+    }
+    .member-display-name,
+    .member-username {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .col-level {
       display: none;
     }
-    .hero-title {
-      font-size: 1.85rem;
+    .mobile-level {
+      display: block;
+      font-size: 0.75rem;
     }
+    .hero-section {
+      padding-top: 1.75rem;
+      padding-bottom: 0.5rem;
+    }
+    .hero-title {
+      font-size: 1.6rem;
+    }
+    .hero-subtitle {
+      font-size: 0.88rem;
+    }
+    /* The three places stay side by side: stacked, they pushed the ranking off screen */
     .podium-section {
-      flex-direction: column;
-      align-items: center;
+      gap: 0.4rem;
+      padding-left: 0;
+      padding-right: 0;
     }
     .podium-col {
+      width: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .podium-name,
+    .podium-tag {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .podium-info {
       width: 100%;
-      max-width: 260px;
+      min-width: 0;
+      padding-left: 0.3rem;
+      padding-right: 0.3rem;
     }
     .podium-pillar {
-      height: 35px;
-      border-radius: 8px;
+      height: 32px;
+    }
+    .footer-inner {
+      flex-direction: column;
+      gap: 0.35rem;
+      text-align: center;
     }
   }
 </style>

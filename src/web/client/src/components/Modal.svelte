@@ -16,6 +16,9 @@
     dispatch('close');
   }
 
+  // Close on a backdrop click only: a text selection dragged out of the dialog must not close it
+  let pressedBackdrop = false;
+
   function handleKeydown(e) {
     if (e.key === 'Escape' && active) {
       close();
@@ -27,8 +30,13 @@
 
 {#if active}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div class="modal-backdrop" on:click={close} role="presentation">
-    <div class="modal-content" on:click|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
+  <div
+    class="modal-backdrop"
+    on:mousedown={(e) => (pressedBackdrop = e.target === e.currentTarget)}
+    on:click={(e) => pressedBackdrop && e.target === e.currentTarget && close()}
+    role="presentation"
+  >
+    <div class="modal-content" role="dialog" aria-modal="true" tabindex="-1">
       <div class="modal-header">
         <h3>{title}</h3>
         <button class="close-btn" on:click={close} aria-label="Fermer">✕</button>

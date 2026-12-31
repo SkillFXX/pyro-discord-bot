@@ -691,6 +691,7 @@
   }
 
   .title-with-icon {
+    flex: 1 1 320px;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -701,7 +702,7 @@
   }
 
   h2 {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0 0 0.25rem 0;

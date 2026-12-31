@@ -5,9 +5,13 @@
   export let disabled = false;
   export let onChange = null;
 
+  let row;
+
   function toggle() {
     if (disabled) return;
     checked = !checked;
+    // Lets the surrounding form know that a value changed
+    row.dispatchEvent(new Event('change', { bubbles: true }));
     if (onChange) onChange(checked);
   }
 </script>
@@ -15,8 +19,11 @@
 <div
   class="toggle-row"
   class:disabled
+  bind:this={row}
   on:click={toggle}
-  role="button"
+  role="switch"
+  aria-checked={Boolean(checked)}
+  aria-disabled={disabled}
   tabindex="0"
   on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())}
 >

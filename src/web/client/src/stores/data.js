@@ -1,6 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { showToast } from './toast';
 import { auth } from './auth';
+import { savedTick } from './unsaved';
 
 export const dashboardData = writable({
   loading: true,
@@ -82,6 +83,7 @@ export async function saveConfig(section, payload) {
         ...d,
         config: { ...d.config, ...payload, ...(updated.config || {}) },
       }));
+      savedTick.update((n) => n + 1);
       showToast('Paramètres enregistrés avec succès !', 'success');
       return true;
     } else {

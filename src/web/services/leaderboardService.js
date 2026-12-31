@@ -20,9 +20,14 @@ async function getLeaderboardData(client, options = {}) {
   const searchEnabled = await ConfigHelper.get('xp_leaderboard_search', true);
   const themeColor = (await ConfigHelper.get('embed_color')) || '#FF6B35';
 
+  const guild = (client && client.guilds) ? client.guilds.cache.get(process.env.GUILD_ID) : null;
+
   if (!xpEnabled || !publicLeaderboardEnabled) {
     return {
       enabled: false,
+      serverName: guild?.name || 'Serveur Discord',
+      serverIcon: guild?.iconURL({ size: 128, extension: 'png' }) || null,
+      botName: client?.user?.displayName || client?.user?.username || 'Pyro Bot',
       reason: 'Le système de niveaux ou le classement public est actuellement désactivé sur ce serveur.',
       themeColor,
     };
@@ -31,9 +36,6 @@ async function getLeaderboardData(client, options = {}) {
   const limit = Math.max(1, Math.min(100, parseInt(options.limit, 10) || 10));
   const offset = Math.max(0, parseInt(options.offset, 10) || 0);
   const search = typeof options.search === 'string' ? options.search.trim() : '';
-
-  const guildId = process.env.GUILD_ID;
-  const guild = (client && client.guilds) ? client.guilds.cache.get(guildId) : null;
 
   let whereClause = {};
   if (search) {

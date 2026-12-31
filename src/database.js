@@ -812,13 +812,15 @@ const MemberInvite = sequelize.define('MemberInvite', {
 // In-memory cache for fast and synchronous access
 const configMemoryCache = new Map();
 
+// Marks a key known to be absent from the database. The caller's default must not be
+// cached: the first reader would otherwise impose it (often null) on every other one.
+const MISSING = Symbol('missing');
+
 // Helper functions for Config key-value store
 const ConfigHelper = {
   getSync(key, defaultValue = null) {
-    if (configMemoryCache.has(key)) {
-      return configMemoryCache.get(key);
-    }
-    return defaultValue;
+    const cached = configMemoryCache.get(key);
+    return cached === undefined || cached === MISSING ? defaultValue : cached;
   },
 
   async preloadCache() {
@@ -836,12 +838,13 @@ const ConfigHelper = {
 
   async get(key, defaultValue = null) {
     if (configMemoryCache.has(key)) {
-      return configMemoryCache.get(key);
+      const cached = configMemoryCache.get(key);
+      return cached === MISSING ? defaultValue : cached;
     }
     try {
       const record = await Config.findByPk(key);
       if (!record) {
-        configMemoryCache.set(key, defaultValue);
+        configMemoryCache.set(key, MISSING);
         return defaultValue;
       }
       const val = JSON.parse(record.value);
@@ -1027,7 +1030,35 @@ const LOG_CONFIG_KEYS = [
   { key: 'log_discord_webhooks', label: 'Webhooks de Salons', description: 'Création, modification ou suppression de webhooks dans les salons', category: 'discord', default: true },
 ];
 
+// Values the bot applies when a setting has never been saved. The dashboard displays
+// them so that what is on screen matches what the bot actually does.
+const CONFIG_DEFAULTS = {
+  bot_status_type: 'PLAYING',
+  bot_status_text: 'la modération de Pyro',
+  bot_status_state: 'online',
+  embed_color: '#FF6B35',
+  xp_enabled: true,
+  xp_min_gain: 15,
+  xp_max_gain: 25,
+  xp_cooldown_seconds: 60,
+  xp_voice_enabled: false,
+  xp_voice_gain: 10,
+  xp_voice_interval_seconds: 60,
+  xp_voice_min_members: 2,
+  xp_voice_ignore_muted: true,
+  xp_voice_ignore_deafened: true,
+  xp_public_leaderboard: true,
+  xp_leaderboard_search: true,
+  music_enabled: false,
+  music_lavalink_secure: false,
+  music_247: false,
+  music_allowed_roles: [],
+  music_allowed_channels: [],
+  ...Object.fromEntries(LOG_CONFIG_KEYS.map(k => [k.key, k.default])),
+};
+
 module.exports = {
+  CONFIG_DEFAULTS,
   sequelize,
   initDatabasePragmas,
   ensureMessageLogColumns,

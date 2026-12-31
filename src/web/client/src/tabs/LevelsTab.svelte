@@ -1,4 +1,5 @@
 <script>
+  import SaveBar from '../components/SaveBar.svelte';
   import { Award, Zap, UserPlus, Trash2, Pencil, Plus, Save, Mic, ExternalLink } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
   import Toggle from '../components/Toggle.svelte';
@@ -312,10 +313,7 @@
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary" disabled={savingXp} style="margin-top: 0.5rem; width: 220px;">
-        <Save size={16} style="vertical-align: middle; margin-right: 6px;" />
-        {savingXp ? 'Enregistrement...' : 'Enregistrer les paramètres'}
-      </button>
+      <SaveBar saving={savingXp} label="Enregistrer les paramètres" />
     </form>
   </Card>
 
@@ -389,10 +387,7 @@
           />
         </div>
 
-        <button type="submit" class="btn btn-primary" disabled={savingVoiceXp} style="margin-top: 1rem; width: 240px;">
-          <Save size={16} style="vertical-align: middle; margin-right: 6px;" />
-          {savingVoiceXp ? 'Enregistrement...' : 'Enregistrer le vocal'}
-        </button>
+        <SaveBar saving={savingVoiceXp} label="Enregistrer le vocal" />
       </form>
     </Card>
   </div>

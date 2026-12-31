@@ -4,7 +4,7 @@ const fs = require('fs');
 const { isAuthenticated } = require('../middleware/auth');
 const { apiLimiter } = require('../middleware/rateLimiter');
 const { getGuildContext, getDashboardLists } = require('../services/guildService');
-const { ConfigHelper, LOG_CONFIG_KEYS } = require('../../database');
+const { ConfigHelper, LOG_CONFIG_KEYS, CONFIG_DEFAULTS } = require('../../database');
 
 function createDashboardRouter(client, distDir) {
   const router = express.Router();
@@ -46,7 +46,8 @@ function createDashboardRouter(client, distDir) {
       const config = {};
       if (isAdmin) {
         for (const key of configKeys) {
-          config[key] = await ConfigHelper.get(key);
+          // '' rather than null, so that the placeholder option of a <select> is picked
+          config[key] = (await ConfigHelper.get(key)) ?? CONFIG_DEFAULTS[key] ?? '';
         }
       }
 

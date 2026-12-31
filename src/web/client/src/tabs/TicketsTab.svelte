@@ -1,4 +1,5 @@
 <script>
+  import SaveBar from '../components/SaveBar.svelte';
   import { Ticket, Send, Save, MessageSquare, LayoutTemplate, Tag, Hash } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
   import { dashboardData, saveConfig, deployTicketMessage } from '../stores/data';
@@ -171,12 +172,12 @@
           <div class="variables-section" style="margin-top: 0.65rem;">
             <span class="var-title"><Tag size={12} style="vertical-align: middle; margin-right: 4px;" /> Variables cliquables :</span>
             <div class="var-chips">
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{username}')}>{'{username}'}</button>
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{id4}')}>{'{id4}'}</button>
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{count4}')}>{'{count4}'}</button>
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{count}')}>{'{count}'}</button>
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{subject}')}>{'{subject}'}</button>
-              <button type="button" class="var-chip" on:click={() => insertChannelVariable('{id}')}>{'{id}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{username}')}>{'{username}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{id4}')}>{'{id4}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{count4}')}>{'{count4}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{count}')}>{'{count}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{subject}')}>{'{subject}'}</button>
+              <button type="button" class="var-chip" data-marks-dirty on:click={() => insertChannelVariable('{id}')}>{'{id}'}</button>
             </div>
           </div>
         </div>
@@ -262,11 +263,11 @@
             <div class="variables-section">
               <span class="var-title"><Tag size={12} style="vertical-align: middle; margin-right: 4px;" /> Variables cliquables :</span>
               <div class="var-chips">
-                <button type="button" class="var-chip" on:click={() => insertVariable('{user}')}>{'{user}'}</button>
-                <button type="button" class="var-chip" on:click={() => insertVariable('{username}')}>{'{username}'}</button>
-                <button type="button" class="var-chip" on:click={() => insertVariable('{server}')}>{'{server}'}</button>
-                <button type="button" class="var-chip" on:click={() => insertVariable('{subject}')}>{'{subject}'}</button>
-                <button type="button" class="var-chip" on:click={() => insertVariable('{authorId}')}>{'{authorId}'}</button>
+                <button type="button" class="var-chip" data-marks-dirty on:click={() => insertVariable('{user}')}>{'{user}'}</button>
+                <button type="button" class="var-chip" data-marks-dirty on:click={() => insertVariable('{username}')}>{'{username}'}</button>
+                <button type="button" class="var-chip" data-marks-dirty on:click={() => insertVariable('{server}')}>{'{server}'}</button>
+                <button type="button" class="var-chip" data-marks-dirty on:click={() => insertVariable('{subject}')}>{'{subject}'}</button>
+                <button type="button" class="var-chip" data-marks-dirty on:click={() => insertVariable('{authorId}')}>{'{authorId}'}</button>
               </div>
             </div>
           </div>
@@ -301,12 +302,7 @@
       </div>
     </Card>
 
-    <div style="margin: 1.5rem 0 2rem 0;">
-      <button type="submit" class="btn btn-primary" disabled={savingConfig} style="min-width: 260px;">
-        <Save size={16} style="vertical-align: middle; margin-right: 6px;" />
-        {savingConfig ? 'Enregistrement...' : 'Sauvegarder les Paramètres'}
-      </button>
-    </div>
+    <SaveBar saving={savingConfig} label="Sauvegarder les Paramètres" />
   </form>
 
   <!-- Déploiement -->

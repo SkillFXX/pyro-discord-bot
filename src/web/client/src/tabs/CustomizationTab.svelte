@@ -1,4 +1,5 @@
 <script>
+  import SaveBar from '../components/SaveBar.svelte';
   import { dashboardData, saveConfig } from '../stores/data';
   import Card from '../components/Card.svelte';
   import { Palette, Radio, Layout, Save, Eye } from '@lucide/svelte';
@@ -142,10 +143,7 @@
           </div>
         </Card>
 
-        <button type="submit" class="btn btn-primary" style="width:260px;" disabled={saving}>
-          <Save size={16} />
-          <span>{saving ? 'Enregistrement...' : 'Sauvegarder l\'Apparence'}</span>
-        </button>
+        <SaveBar {saving} label="Sauvegarder l'Apparence" />
       </form>
     </div>
 

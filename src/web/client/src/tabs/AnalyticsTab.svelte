@@ -72,6 +72,7 @@
   let memberFlowChartInst = null;
 
   let loading = false;
+  let failed = false;
 
   const chartDarkDefaults = {
     color: '#94a3b8',
@@ -99,6 +100,7 @@
 
   async function fetchAnalytics() {
     loading = true;
+    failed = false;
     try {
       const p = buildParams();
       const res = await fetch(`/api/analytics?${p.toString()}`);
@@ -119,6 +121,8 @@
       renderMemberFlow(data.timeline || []);
     } catch (e) {
       console.error('Analytics error:', e);
+      failed = true;
+      kpi = { ...kpi, peakHourText: 'Indisponible' };
     } finally {
       loading = false;
     }
@@ -304,7 +308,7 @@
       <!-- Range Preset -->
       <div class="filter-group">
         <label for="ana_range"><Calendar size={14} style="vertical-align:middle;" /> Période</label>
-        <select id="ana_range" bind:value={range} on:change={() => range !== 'custom' && fetchAnalytics()}>
+        <select id="ana_range" bind:value={range} on:change={() => range !== 'custom' && fetchAnalytics()} on:change={() => range !== 'custom' && fetchAnalytics()}>
           <option value="today">Dernières 24 heures</option>
           <option value="7d">7 derniers jours</option>
           <option value="14d">14 derniers jours</option>
@@ -329,7 +333,7 @@
       <!-- Channel Filter -->
       <div class="filter-group">
         <label for="ana_chan"><Hash size={14} style="vertical-align:middle;" /> Salon</label>
-        <select id="ana_chan" bind:value={channelId}>
+        <select id="ana_chan" bind:value={channelId} on:change={fetchAnalytics}>
           <option value="all">Tous les salons</option>
           {#if $dashboardData.channels.forums && $dashboardData.channels.forums.length > 0}
             <optgroup label="📑 Salons Forums">
@@ -354,7 +358,7 @@
       <!-- Role Filter -->
       <div class="filter-group">
         <label for="ana_role"><Shield size={14} style="vertical-align:middle;" /> Rôle</label>
-        <select id="ana_role" bind:value={roleId}>
+        <select id="ana_role" bind:value={roleId} on:change={fetchAnalytics}>
           <option value="all">Tous les rôles</option>
           {#each $dashboardData.roles as r}
             <option value={r.id}>@{r.name}</option>
@@ -365,7 +369,7 @@
       <!-- User Filter -->
       <div class="filter-group">
         <label for="ana_user"><User size={14} style="vertical-align:middle;" /> Membre</label>
-        <select id="ana_user" bind:value={userId}>
+        <select id="ana_user" bind:value={userId} on:change={fetchAnalytics}>
           <option value="all">Tous les membres</option>
           {#each $dashboardData.members as m}
             <option value={m.id}>{m.name} ({m.tag})</option>
@@ -386,6 +390,13 @@
       </div>
     </div>
   </div>
+
+  {#if failed}
+    <div class="load-error" role="alert">
+      <span>Impossible de charger les statistiques : les chiffres affichés ne sont pas à jour.</span>
+      <button type="button" class="btn btn-secondary" on:click={fetchAnalytics}>Réessayer</button>
+    </div>
+  {/if}
 
   <!-- KPI Grid: The Number is the Hero -->
   <div id="analytics-kpis" class="analytics-kpi-grid">
@@ -757,6 +768,20 @@
 </div>
 
 <style>
+  .load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-subtle);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+  }
+
   .table-card {
     background: var(--surface);
     border: 1px solid var(--border);

@@ -1,4 +1,5 @@
 <script>
+  import SaveBar from '../components/SaveBar.svelte';
   import { onMount } from 'svelte';
   import { dashboardData, saveConfig, testLavalinkNode, fetchMusicStatus } from '../stores/data';
   import { showToast } from '../stores/toast';
@@ -379,7 +380,7 @@
                 {/if}
               {/each}
             </select>
-            <button type="button" class="btn btn-secondary" on:click={addRole} disabled={!selectedRoleToAdd}>
+            <button type="button" class="btn btn-secondary" data-marks-dirty on:click={addRole} disabled={!selectedRoleToAdd}>
               <Plus size={14} /> Ajouter
             </button>
           </div>
@@ -394,7 +395,7 @@
               {#each allowedRoles as roleId}
                 <span class="badge badge-info" style="display:inline-flex; align-items:center; gap: 5px; padding: 0.3rem 0.55rem;">
                   <span>{getRoleName(roleId)}</span>
-                  <button type="button" class="tag-remove-btn" on:click={() => removeRole(roleId)} title="Retirer">
+                  <button type="button" class="tag-remove-btn" data-marks-dirty on:click={() => removeRole(roleId)} title="Retirer">
                     <X size={12} />
                   </button>
                 </span>
@@ -421,7 +422,7 @@
                 {/if}
               {/each}
             </select>
-            <button type="button" class="btn btn-secondary" on:click={addChannel} disabled={!selectedChannelToAdd}>
+            <button type="button" class="btn btn-secondary" data-marks-dirty on:click={addChannel} disabled={!selectedChannelToAdd}>
               <Plus size={14} /> Ajouter
             </button>
           </div>
@@ -436,7 +437,7 @@
               {#each allowedChannels as chanId}
                 <span class="badge badge-warning" style="display:inline-flex; align-items:center; gap: 5px; padding: 0.3rem 0.55rem;">
                   <span>{getChannelName(chanId)}</span>
-                  <button type="button" class="tag-remove-btn" on:click={() => removeChannel(chanId)} title="Retirer">
+                  <button type="button" class="tag-remove-btn" data-marks-dirty on:click={() => removeChannel(chanId)} title="Retirer">
                     <X size={12} />
                   </button>
                 </span>
@@ -448,15 +449,7 @@
     </Card>
 
     <!-- Save Button Bar -->
-    <div style="display:flex; justify-content:flex-end; margin-top: 1.5rem; margin-bottom: 2rem;">
-      <button type="submit" class="btn btn-primary" disabled={saving}>
-        {#if saving}
-          <RefreshCw size={16} class="spin" /> Enregistrement...
-        {:else}
-          <Save size={16} /> Enregistrer la Configuration Musique
-        {/if}
-      </button>
-    </div>
+    <SaveBar {saving} label="Enregistrer la Configuration Musique" />
   </form>
 </div>
 

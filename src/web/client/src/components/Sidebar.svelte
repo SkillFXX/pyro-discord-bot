@@ -3,8 +3,11 @@
   import { slide } from 'svelte/transition';
   import { Settings, Palette, Shield, Bot, Award, Ticket, Scroll, ChartNoAxesColumn, Gamepad2, MessageSquarePlus, Music, ChartBar } from '@lucide/svelte';
   import { auth } from '../stores/auth';
+  import { loadDashboardData } from '../stores/data';
+  import { hasUnsaved, clearUnsaved } from '../stores/unsaved';
 
   export let currentTab = 'general';
+  export let open = false;
   let activeSection = '';
 
   const tabs = [
@@ -208,7 +211,18 @@
     });
   }
 
+  // Leaving a tab with unsaved edits asks first, then drops them
+  async function canLeaveTab() {
+    if (!hasUnsaved()) return true;
+    if (!confirm('Des modifications ne sont pas enregistrées. Les abandonner ?')) return false;
+    clearUnsaved();
+    await loadDashboardData();
+    return true;
+  }
+
   async function handleTabClick(tabId) {
+    if (currentTab !== tabId && !(await canLeaveTab())) return;
+    open = false;
     if (currentTab === tabId) {
       const tabObj = tabs.find((t) => t.id === tabId);
       if (tabObj?.sections?.length) {
@@ -230,6 +244,7 @@
   }
 
   async function handleSectionClick(tabId, sectionId) {
+    open = false;
     const tabChanged = currentTab !== tabId;
     if (tabChanged) {
       currentTab = tabId;
@@ -267,7 +282,13 @@
   });
 </script>
 
-<aside class="sidebar">
+<svelte:window on:keydown={(e) => e.key === 'Escape' && (open = false)} />
+
+{#if open}
+  <div class="sidebar-overlay" on:click={() => (open = false)} role="presentation"></div>
+{/if}
+
+<aside class="sidebar" class:open>
   <ul class="sidebar-menu">
     {#each visibleTabs as tab (tab.id)}
       <li class="sidebar-item">
@@ -453,20 +474,40 @@
     border-radius: 2px;
   }
 
+  .sidebar-overlay {
+    display: none;
+  }
+
+  /* Small screens: the menu is a drawer, so that the content comes first */
   @media (max-width: 900px) {
     .sidebar {
-      width: 100%;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(280px, 85vw);
       padding: 1rem;
+      overflow-y: auto;
+      background-color: var(--surface-1);
+      border-right: 1px solid var(--border);
+      z-index: 400;
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition: transform 0.2s ease, visibility 0.2s;
+    }
+    .sidebar.open {
+      transform: none;
+      visibility: visible;
     }
     .sidebar-menu {
-      flex-direction: column;
       position: static;
     }
-    .sidebar-btn {
-      width: 100%;
-    }
-    .subsections-list {
-      margin-left: 1.4rem;
+    .sidebar-overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 399;
     }
   }
 </style>

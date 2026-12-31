@@ -2,7 +2,7 @@
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { dashboardData } from '../stores/data';
   import { auth, logout } from '../stores/auth';
-  import { LogOut, ShieldCheck, Eye, ChevronDown } from '@lucide/svelte';
+  import { LogOut, ShieldCheck, Eye, ChevronDown, Menu, Trophy } from '@lucide/svelte';
 
   const dispatch = createEventDispatcher();
   let dropdownOpen = false;
@@ -49,11 +49,14 @@
 <header class="header-bar">
   <div class="container header-container">
     <div class="logo-container">
+      <button type="button" class="menu-btn" on:click|stopPropagation={() => dispatch('menu')} aria-label="Ouvrir le menu">
+        <Menu size={20} />
+      </button>
       <img src="/icon.svg" alt="Pyro Logo" class="logo-icon" />
       <div class="header-title">
         <h1>Pyro Dashboard</h1>
         {#if $dashboardData.serverName}
-          <p>Serveur connecté : <strong>{$dashboardData.serverName}</strong> ({$dashboardData.guildId})</p>
+          <p title="ID : {$dashboardData.guildId}">Serveur connecté : <strong>{$dashboardData.serverName}</strong></p>
         {:else}
           <p>Panneau d'administration</p>
         {/if}
@@ -61,6 +64,10 @@
     </div>
 
     <div class="user-actions">
+      <a class="btn btn-secondary leaderboard-link" href="/leaderboard" target="_blank" rel="noopener" title="Classement public des niveaux">
+        <Trophy size={15} />
+        <span>Classement</span>
+      </a>
       {#if $auth.user}
         <div class="profile-dropdown-wrapper" bind:this={profileContainer}>
           <button
@@ -181,6 +188,21 @@
   .user-actions {
     display: flex;
     align-items: center;
+    gap: 0.65rem;
+  }
+
+  .leaderboard-link:hover {
+    text-decoration: none;
+  }
+
+  .menu-btn {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    padding: 0.45rem;
+    cursor: pointer;
   }
 
   .profile-dropdown-wrapper {
@@ -350,9 +372,24 @@
     color: var(--danger);
   }
 
+  @media (max-width: 900px) {
+    .header-bar {
+      padding: 0.7rem 0.9rem;
+    }
+    .menu-btn {
+      display: flex;
+    }
+  }
+
   @media (max-width: 640px) {
-    .user-info {
+    .user-info,
+    .logo-icon,
+    .header-title p,
+    .leaderboard-link span {
       display: none;
+    }
+    .header-title h1 {
+      font-size: 1rem;
     }
   }
 </style>
