@@ -40,16 +40,11 @@
       <nav class="nav-links" id="navLinks">
         <a href="#features">Fonctionnalités</a>
         <a href="#commands">Commandes</a>
-        <a href="#hosting">FlowHost</a>
-        <a href="#contact">Contactez moi</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="setup.html" class="btn btn-secondary btn-sm">
-          <i data-lucide="book-open" style="width:14px;height:14px;"></i> Guide d'installation
-        </a>
-        <a href="#get-pyro" class="btn btn-primary btn-sm">
-          <i data-lucide="plus-circle" style="width:14px;height:14px;"></i> Ajouter le bot
+        <a href="https://github.com/SkillFXX/pyro-discord-bot" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          Voir sur GitHub
         </a>
         <button class="menu-toggle" id="menuToggle" aria-label="Menu de navigation">
           <i data-lucide="menu" style="width:18px;height:18px;"></i>
@@ -72,17 +67,14 @@
         </p>
 
         <div class="hero-actions">
-          <a href="#get-pyro" class="btn btn-primary">
-            <i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Ajouter Pyro
-          </a>
-          <a href="setup.html" class="btn btn-secondary">
-            <i data-lucide="terminal" style="width:16px;height:16px;"></i> Guide d'installation
-          </a>
-          <a href="https://github.com/SkillFXX/pyro-discord-bot" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <a href="https://github.com/SkillFXX/pyro-discord-bot" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
             </svg>
-            <span>GitHub</span>
+            <span>Voir sur GitHub</span>
+          </a>
+          <a href="#features" class="btn btn-secondary">
+            <i data-lucide="sparkles" style="width:16px;height:16px;"></i> Découvrir les fonctionnalités
           </a>
         </div>
       </div>
@@ -123,10 +115,6 @@
         <div class="metric-item">
           <span class="metric-number">&lt; 15ms</span>
           <span class="metric-label">Temps de réponse moyen</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-number">99,9%</span>
-          <span class="metric-label">Disponibilité FlowHost</span>
         </div>
         <div class="metric-item">
           <span class="metric-number">100%</span>
@@ -251,69 +239,6 @@
     </div>
   </section>
 
-  <!-- ================= Get Pyro Section (Choice between self-host & FlowHost) ================= -->
-  <section class="section" id="get-pyro" style="background-color: var(--surface-1); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Déploiement</span>
-        <h2 class="section-title">Prêt à installer Pyro sur votre serveur ?</h2>
-        <p class="section-desc">Deux solutions simples selon vos compétences et votre temps disponible :</p>
-      </div>
-
-      <div class="choice-cards-grid">
-        <!-- Option 1: Développeur / Auto-hébergement -->
-        <div class="choice-card">
-          <span class="choice-badge">Option 1 • Développeur</span>
-          <div class="choice-icon">
-            <i data-lucide="terminal" style="width:24px;height:24px;"></i>
-          </div>
-          <h3>Auto-hébergement autonome</h3>
-          <p class="choice-summary">
-            Vous avez des compétences techniques et disposez déjà de votre propre serveur VPS, conteneur ou machine locale.
-          </p>
-          <ul class="choice-perks">
-            <li><i data-lucide="check"></i> 100% Gratuit &amp; Open-source</li>
-            <li><i data-lucide="check"></i> Données stockées chez vous en SQLite</li>
-            <li><i data-lucide="check"></i> Maîtrise totale du code et des dépendances</li>
-          </ul>
-          <div class="choice-footer">
-            <a href="setup.html#selfhost-path" class="btn btn-secondary btn-block">
-              <i data-lucide="book-open" style="width:16px;height:16px;"></i> Guide d'auto-hébergement
-            </a>
-          </div>
-        </div>
-
-        <!-- Option 2: Clé-en-main FlowHost -->
-        <div class="choice-card featured">
-          <span class="choice-badge featured-badge">Option 2 • Clé-en-main Recommandé</span>
-          <div class="choice-icon featured-icon">
-            <i data-lucide="server" style="width:24px;height:24px;"></i>
-          </div>
-          <div class="pricing-headline">
-            <span class="price-from">À partir de</span>
-            <span class="price-amount">10€</span>
-            <span class="price-period">/ an</span>
-          </div>
-          <h3>Hébergement Infogéré FlowHost</h3>
-          <p class="choice-summary">
-            Vous souhaitez simplement inviter et utiliser Pyro sur votre serveur, sans connaissances en développement, sans louer de VPS et sans gérer les pannes.
-          </p>
-          <ul class="choice-perks">
-            <li><i data-lucide="check"></i> Hébergement infogéré en <strong>France (99,9% uptime)</strong></li>
-            <li><i data-lucide="check"></i> Bot et dashboard en ligne 24h/24 sans interruption</li>
-            <li><i data-lucide="check"></i> Sauvegardes et mises à jour prises en charge</li>
-            <li><i data-lucide="check"></i> Accompagnement à la configuration inclus</li>
-          </ul>
-          <div class="choice-footer">
-            <a href="setup.html#flowhost-path" class="btn btn-primary btn-block">
-              <i data-lucide="arrow-right" style="width:16px;height:16px;"></i> Découvrir la démarche clé-en-main
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= Commands Section ================= -->
   <section class="section" id="commands">
     <div class="container">
@@ -412,75 +337,6 @@
     </div>
   </section>
 
-  <!-- ================= FlowHost Section ================= -->
-  <section class="section" id="hosting">
-    <div class="container">
-      <div class="hosting-card">
-        <div class="hosting-info">
-          <span class="badge badge-form" style="margin-bottom:0.5rem;display:inline-block;">Hébergement Infogéré en France</span>
-          <h3>Pas envie de gérer un serveur ? Choisissez FlowHost !</h3>
-          <p>
-            Pour <strong>seulement 10 € / an</strong>, FlowHost prend en charge l'hébergement, la surveillance et la maintenance 24h/24 de votre instance Pyro Bot sur une infrastructure française haute performance avec <strong>99,9% de disponibilité garantie</strong>.
-          </p>
-        </div>
-        <div class="hosting-actions">
-          <a href="#contact" class="btn btn-primary">
-            <i data-lucide="mail" style="width:14px;height:14px;"></i> Contactez moi pour souscrire
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= Contact Section ================= -->
-  <section class="section" id="contact">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Souscription &amp; Support</span>
-        <h2 class="section-title">Contactez moi</h2>
-        <p class="section-desc">
-          Pour souscrire à l'hébergement clé-en-main FlowHost (10€/an) ou poser vos questions sur l'installation de Pyro, contactez-moi directement :
-        </p>
-      </div>
-
-      <div class="contact-grid">
-        <!-- Discord -->
-        <div class="contact-card">
-          <div class="contact-card-header">
-            <div class="icon-wrap">
-              <i data-lucide="message-square" style="width:16px;height:16px;"></i>
-            </div>
-            <h3>Sur Discord (Recommandé)</h3>
-          </div>
-          <p>Envoyez-moi un message privé pour une prise en charge rapide :</p>
-          <div class="contact-value-row">
-            <span>@flowskill</span>
-            <button class="copy-btn" data-copy="@flowskill" data-label="@flowskill" title="Copier le tag Discord">
-              <i data-lucide="copy" style="width:14px;height:14px;"></i>
-            </button>
-          </div>
-        </div>
-
-        <!-- Email -->
-        <div class="contact-card">
-          <div class="contact-card-header">
-            <div class="icon-wrap">
-              <i data-lucide="mail" style="width:16px;height:16px;"></i>
-            </div>
-            <h3>Par Email</h3>
-          </div>
-          <p>Pour vos demandes d'activation FlowHost, facturation ou questions techniques :</p>
-          <div class="contact-value-row">
-            <span>skillfx.dev@gmail.com</span>
-            <button class="copy-btn" data-copy="skillfx.dev@gmail.com" data-label="skillfx.dev@gmail.com" title="Copier l'email">
-              <i data-lucide="copy" style="width:14px;height:14px;"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= Footer ================= -->
   <footer class="footer">
     <div class="container">
@@ -492,12 +348,8 @@
 
         <div class="footer-links">
           <a href="#features">Fonctionnalités</a>
-          <a href="#get-pyro">Obtenir Pyro</a>
-          <a href="setup.html">Guide de configuration</a>
           <a href="#commands">Commandes</a>
-          <a href="#hosting">FlowHost (10€/an)</a>
           <a href="https://github.com/SkillFXX/pyro-discord-bot" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="#contact">Contactez moi</a>
         </div>
       </div>
 
@@ -506,12 +358,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- ================= Toast ================= -->
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <i data-lucide="check" style="width:14px;height:14px;color:var(--success);"></i>
-    <span id="toastMessage">Copié dans le presse-papier</span>
-  </div>
 
   <!-- Scripts -->
   <script src="assets/script.js"></script>
