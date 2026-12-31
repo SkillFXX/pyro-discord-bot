@@ -5,7 +5,7 @@
 
   <p>
     <a href="https://skillfxx.github.io/pyro-discord-bot/"><img src="https://img.shields.io/badge/Documentation-GitHub%20Pages-EF490B?style=for-the-badge&logo=github" alt="Documentation" /></a>
-    <img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=node.js" alt="Node.js" />
+    <img src="https://img.shields.io/badge/Node.js-22+-339933?style=for-the-badge&logo=node.js" alt="Node.js" />
     <img src="https://img.shields.io/badge/Discord.js-v14-5865F2?style=for-the-badge&logo=discord" alt="Discord.js" />
     <img src="https://img.shields.io/badge/Dashboard-Svelte%205-FF3E00?style=for-the-badge&logo=svelte" alt="Svelte 5" />
     <img src="https://img.shields.io/badge/Database-SQLite%20WAL-003B57?style=for-the-badge&logo=sqlite" alt="SQLite" />
@@ -43,7 +43,7 @@ Il centralise tous les besoins d'un serveur communautaire ou professionnel : mod
 ## 🚀 Guide de Démarrage
 
 ### 1. Prérequis
-- [Node.js](https://nodejs.org/) v20 ou version ultérieure (Recommandé : LTS v20 / v22)
+- [Node.js](https://nodejs.org/) v22.22.2 ou version ultérieure (Recommandé : LTS v22 / v24)
 - Une application sur le [Discord Developer Portal](https://discord.com/developers/applications) avec :
   - Les **Privileged Gateway Intents** activés (*Bot* > *Server Members Intent* et *Message Content Intent*).
   - Une **Redirect URI** OAuth2 configurée (*OAuth2* > *General* > *Redirects*) :

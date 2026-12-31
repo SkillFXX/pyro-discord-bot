@@ -127,7 +127,7 @@ async function updateBotStatus(client) {
       }],
       status: ['online', 'idle', 'dnd'].includes(statusState) ? statusState : 'online',
     });
-    console.log(`[Bot Status] Statut mis à jour : ${statusType} "${statusText}" (${statusState})`);
+    console.log('[Bot Status] Statut mis à jour.');
   } catch (error) {
     console.error('[Bot Status] Erreur lors de la mise à jour du statut :', error);
   }

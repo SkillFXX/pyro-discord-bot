@@ -16,7 +16,6 @@ tags:
   - bot
 features: {  }
 docker_images:
-  'Node.js 20': 'ghcr.io/pelican-eggs/yolks:nodejs_20'
   'Node.js 22': 'ghcr.io/pelican-eggs/yolks:nodejs_22'
 file_denylist: {  }
 startup_commands:
@@ -49,10 +48,10 @@ scripts:
           git pull
       fi
 
-      # Installation de Node.js 20 si absent du conteneur
+      # Installation de Node.js 22 si absent du conteneur
       if ! command -v node &> /dev/null; then
-          echo "[Pyro Install] Installation de Node.js 20..."
-          curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+          echo "[Pyro Install] Installation de Node.js 22..."
+          curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
           apt install -y nodejs
       fi
 
