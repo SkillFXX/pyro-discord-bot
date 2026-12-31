@@ -1,4 +1,5 @@
 <script>
+  import SectionTabs from '../components/SectionTabs.svelte';
   import SaveBar from '../components/SaveBar.svelte';
   import { dashboardData, saveConfig } from '../stores/data';
   import Card from '../components/Card.svelte';
@@ -32,12 +33,14 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Settings size={24} class="title-icon" /> Configuration Générale</h2>
+      <h2><Settings size={24} class="title-icon" /> Général</h2>
       <p class="section-desc">
         Configurez les fonctionnalités principales de votre serveur Discord : compteur de membres, salons vocaux temporaires et messages d'accueil.
       </p>
     </div>
   </div>
+
+  <SectionTabs sections={[{ label: 'Compteur', ids: ['general-counter'] }, { label: 'Salons vocaux', ids: ['general-voice'] }, { label: 'Arrivées', ids: ['general-welcome'] }, { label: 'Départs', ids: ['general-leave'] }]} />
 
   <form on:submit|preventDefault={handleSave}>
     <!-- Member Counter Card -->

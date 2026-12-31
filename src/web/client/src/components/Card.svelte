@@ -1,67 +1,38 @@
 <script>
   export let title = '';
-  export let subtitle = '';
-  export let icon = null;
   export let id = '';
+  // Pages describe their sections with these; they are not displayed
+  export const subtitle = '';
+  export const icon = null;
 </script>
 
-<div class="card" {id}>
+<section class="card" {id}>
   {#if title}
     <div class="card-header">
-      <div>
-        <h3 class="card-title">
-          {#if icon}
-            <svelte:component this={icon} size={18} color="var(--primary)" />
-          {/if}
-          <span>{title}</span>
-        </h3>
-        {#if subtitle}
-          <p class="card-subtitle">{subtitle}</p>
-        {/if}
-      </div>
+      <h3 class="card-title">{title}</h3>
       <slot name="actions" />
     </div>
   {/if}
   <slot />
-</div>
+</section>
 
 <style>
   .card {
-    background-color: var(--surface);
+    margin: 0 0 1.25rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-    box-shadow: none;
     scroll-margin-top: calc(72px + 1.5rem);
   }
-
   .card-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1.25rem;
-    gap: 1rem;
-  }
-
-  .card-title {
-    font-family: var(--font-body);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin: 0;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
   }
-
-  .card-subtitle {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
-    margin-bottom: 0;
-  }
+  .card-header:has(> .card-title:only-child) { min-height: 0; }
+  .card-title { margin: 0; font-size: 1rem; font-weight: 600; }
 </style>
-

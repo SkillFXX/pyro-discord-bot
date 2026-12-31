@@ -1,5 +1,6 @@
 const { ChannelType } = require('discord.js');
 const { ConfigHelper } = require('../../database');
+const { primaryColor } = require('../utils/embeds');
 const analyticsService = require('../../services/analyticsService');
 const loggerService = require('../../services/loggerService');
 
@@ -87,7 +88,7 @@ module.exports = {
           await loggerService.log(client, 'log_bot_voice_create', {
             title: '✨ Salon Vocal Éphémère Créé',
             description: `Un salon vocal temporaire a été créé pour **${member.displayName}**.`,
-            color: '#FF6B35',
+            color: primaryColor(),
             fields: [
               { name: '👤 Propriétaire', value: `${member} (\`${member.id}\`)`, inline: true },
               { name: '🔊 Salon Créé', value: `${tempChannel.name} (\`${tempChannel.id}\`)`, inline: true },

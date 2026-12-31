@@ -1,4 +1,5 @@
 <script>
+  import SectionTabs from '../components/SectionTabs.svelte';
   import SaveBar from '../components/SaveBar.svelte';
   import { Ticket, Send, Save, MessageSquare, LayoutTemplate, Tag, Hash } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
@@ -16,7 +17,7 @@
   const defaultEmbedMessage = "Bienvenue dans votre ticket {user}.\n\n**Sujet :** {subject}\n\nUn membre du staff va s'occuper de vous. En attendant, veuillez détailler votre demande.\nVous pouvez utiliser les boutons ci-dessous pour gérer ce ticket.";
 
   $: config = $dashboardData.config || {};
-  $: embedColor = config.embed_color || 'var(--accent, #ff6b35)';
+  $: embedColor = config.embed_color || 'var(--primary)';
 
   function formatChannelNamePreview(template) {
     const raw = template || defaultChannelName;
@@ -116,12 +117,14 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Ticket size={24} class="title-icon" /> Système de Tickets & Support</h2>
+      <h2><Ticket size={24} class="title-icon" /> Tickets</h2>
       <p class="section-desc">
         Configurez les salons, personnalisez le texte du panneau d'ouverture et de l'embed, puis déployez le système.
       </p>
     </div>
   </div>
+
+  <SectionTabs sections={[{ label: 'Salons & rôles', ids: ['tickets-config'] }, { label: 'Panneau', ids: ['tickets-panel'] }, { label: 'Message du ticket', ids: ['tickets-embed'] }, { label: 'Publication', ids: ['tickets-deploy'] }]} />
 
   <form on:submit|preventDefault={handleSave}>
     <!-- Salons & Accès -->
@@ -135,7 +138,6 @@
               <option value={cat.id}>📁 {cat.name}</option>
             {/each}
           </select>
-          <small class="help-text">Les nouveaux salons de tickets seront automatiquement créés sous cette catégorie.</small>
         </div>
 
         <div class="form-group">
@@ -146,7 +148,6 @@
               <option value={r.id}>@{r.name}</option>
             {/each}
           </select>
-          <small class="help-text">Ce rôle bénéficiera des permissions d'accès et d'écriture dans chaque ticket créé.</small>
         </div>
       </div>
 
@@ -196,7 +197,6 @@
               bind:value={config.ticket_panel_title}
               placeholder={defaultPanelTitle}
             />
-            <small class="help-text">Titre affiché en haut de l'embed public de support.</small>
           </div>
 
           <div class="form-group">
@@ -207,7 +207,6 @@
               bind:value={config.ticket_panel_message}
               placeholder={defaultPanelMessage}
             ></textarea>
-            <small class="help-text">Description explicative accompagnant le bouton d'ouverture dans le salon.</small>
           </div>
         </div>
 
@@ -248,7 +247,6 @@
               bind:value={config.ticket_embed_title}
               placeholder={defaultEmbedTitle}
             />
-            <small class="help-text">Format du titre du ticket (ex: <code>🎫 Ticket - {'{username}'}</code>).</small>
           </div>
 
           <div class="form-group">
@@ -308,9 +306,6 @@
   <!-- Déploiement -->
   <Card id="tickets-deploy" icon={Send} title="Déployer le Panneau d'Ouverture" subtitle="Envoyer le message interactif dans le salon Discord de votre choix">
     <form on:submit|preventDefault={handleDeploy}>
-      <p style="color:var(--text-muted); font-size:0.85rem; line-height: 1.5; margin-bottom: 1rem;">
-        Envoie l'embed public configuré ci-dessus accompagné du bouton interactif <strong>« 🎫 Créer un Ticket »</strong> dans le salon sélectionné.
-      </p>
 
       <div class="form-group" style="max-width: 480px;">
         <label for="deploy_chan">Salon textuel de destination</label>
@@ -422,7 +417,7 @@
   .discord-embed {
     background-color: #2b2d31;
     border-radius: 4px;
-    border-left: 4px solid var(--accent, #ff6b35);
+    border-left: 4px solid var(--primary);
     padding: 0.85rem 1rem;
     margin-bottom: 0.75rem;
   }
@@ -530,8 +525,8 @@
   }
 
   .var-chip:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--primary);
+    color: var(--primary);
     background: var(--surface-hover);
   }
 
@@ -566,4 +561,9 @@
     display: inline-flex;
     align-items: center;
   }
+
+  /* Flat: no frame inside a section */
+  .preview-col, .discord-msg-preview, .variables-section { padding: 0; background: none; border: none; }
+  .channel-preview-badge { padding: 0; background: none; border: none; color: var(--text-muted); }
+  .var-chip { padding: 0; background: none; border: none; color: var(--primary); }
 </style>

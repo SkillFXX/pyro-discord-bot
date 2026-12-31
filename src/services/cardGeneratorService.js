@@ -2,6 +2,25 @@ const path = require('path');
 const fs = require('fs');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const { ConfigHelper } = require('../database');
+const { primaryColor } = require('../bot/utils/embeds');
+
+// The default orange of a card follows the dashboard main colour (same rule in the editor preview)
+function themeCardColors(config) {
+  const hex = primaryColor();
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+  const bar = config.progressBar;
+  // The default bar goes from orange to yellow: end on a lighter shade of the main colour instead
+  const light = '#' + [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    .map((v) => Math.round(v + (255 - v) * 0.4).toString(16).padStart(2, '0')).join('');
+  const source = /^#(ef490b|ff6b35)$/i.test(bar?.fillColor) && /^#f1c40f$/i.test(bar?.fillColorEnd)
+    ? { ...config, progressBar: { ...bar, fillColorEnd: light } }
+    : config;
+  return JSON.parse(
+    JSON.stringify(source)
+      .replace(/#(ef490b|ff6b35)(?![0-9a-f])/gi, hex)
+      .replace(/rgba\(\s*239\s*,\s*73\s*,\s*11\s*,/g, `rgba(${rgb},`)
+  );
+}
 
 // Register custom bundled fonts
 try {
@@ -392,10 +411,10 @@ function getGradientCoordinates(angleDeg, width, height) {
  * @returns {Promise<Buffer>} Rendered PNG buffer
  */
 async function renderCardCanvas(rawConfig, context = {}) {
-  const config = {
+  const config = themeCardColors({
     ...getDefaultCardConfig(context.type || 'welcome'),
     ...rawConfig,
-  };
+  });
 
   const width = Math.max(400, Math.min(1920, parseInt(config.width || 900, 10)));
   const height = Math.max(200, Math.min(1080, parseInt(config.height || 400, 10)));

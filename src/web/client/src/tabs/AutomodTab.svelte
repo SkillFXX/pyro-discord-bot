@@ -275,7 +275,7 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Bot size={24} class="title-icon" /> Automodération Intelligente (Automod)</h2>
+      <h2><Bot size={24} class="title-icon" /> Automod</h2>
       <p class="section-desc">
         Détectez et sanctionnez automatiquement les abus par salon ou globalement sur le serveur.
       </p>
@@ -356,24 +356,22 @@
             </div>
           {/each}
         </td>
-        <td style="text-align: right; white-space: nowrap;">
+        <td><div class="row-actions">
           <button
-            class="btn btn-secondary"
-            style="padding: 0.35rem 0.6rem; font-size: 0.8rem; margin-right: 6px;"
+            class="btn btn-secondary btn-icon"
             on:click={() => openEditModal(item)}
-            title="Modifier cette règle"
+            title="Modifier cette règle" aria-label="Modifier cette règle"
           >
             <Pencil size={14} />
           </button>
           <button
-            class="btn btn-danger"
-            style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+            class="btn btn-danger btn-icon"
             on:click={() => deleteAutomodRule(item.id)}
-            title="Supprimer la règle"
+            title="Supprimer la règle" aria-label="Supprimer la règle"
           >
             <Trash2 size={14} />
           </button>
-        </td>
+          </div></td>
       </tr>
     </DataTable>
   </Card>
@@ -437,7 +435,7 @@
       </div>
 
       <!-- Contextual Subfields -->
-      <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem;">
+      <div style="margin-bottom: 1rem;">
         {#if ruleType === 'spam'}
           <div class="grid-2">
             <div class="form-group" style="margin-bottom:0;">
@@ -513,7 +511,7 @@
             </div>
 
             <!-- Mini-testeur interactif en direct -->
-            <div style="background: rgba(0,0,0,0.2); border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+            <div style="margin-bottom: 1rem;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.4rem; gap: 0.5rem; flex-wrap: wrap;">
                 <label for="reg_test" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom:0;">
                   🧪 Tester votre filtre en direct :
@@ -574,7 +572,7 @@
         </div>
 
         {#if actionMute}
-          <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 0.75rem;">
+          <div style="margin-bottom: 1rem;">
             <label for="automod_mute_duration" style="display:block; margin-bottom: 0.35rem; font-size: 0.85rem; font-weight: 500;">
               Durée de l'exclusion (Timeout)
             </label>
@@ -590,13 +588,13 @@
               />
               <span style="font-size: 0.85rem; color: var(--text-muted);">secondes ({formatDuration(muteDuration)})</span>
             </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 60)}>1 min (60s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 300)}>5 min (300s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 600)}>10 min (600s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 3600)}>1 heure (3600s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 86400)}>1 jour (86400s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (muteDuration = 604800)}>7 jours (604800s)</button>
+            <div class="chip-grid">
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 60)}>1 min</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 300)}>5 min</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 600)}>10 min</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 3600)}>1 heure</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 86400)}>1 jour</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (muteDuration = 604800)}>7 jours</button>
             </div>
             {#if muteDuration > 2419200}
               <div style="color: var(--danger, #ef4444); font-size: 0.75rem; margin-top: 0.35rem;">
@@ -632,7 +630,7 @@
   }
   .checkbox-pill:has(input:checked) {
     border-color: var(--primary);
-    background: rgba(255, 107, 53, 0.08);
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
   }
 
   .preset-card {
@@ -649,10 +647,14 @@
   }
   .preset-card:hover {
     border-color: var(--primary);
-    background: rgba(255, 107, 53, 0.08);
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
   }
   .preset-card.active {
     border-color: var(--primary);
-    background: rgba(255, 107, 53, 0.14);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
   }
+
+  /* Flat: plain checkboxes, no frame inside the dialog */
+  .checkbox-pill, .checkbox-pill:hover { padding: 0.25rem 0; background: none; border: none; }
+  .preset-card { background: var(--surface-2); border-color: transparent; }
 </style>

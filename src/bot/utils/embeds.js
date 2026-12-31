@@ -1,8 +1,17 @@
 const { EmbedBuilder } = require('discord.js');
 const { ConfigHelper } = require('../../database');
 
+const DEFAULT_PRIMARY = '#FF6B35'; // Pyro Orange
+
+/** Main colour chosen in the dashboard, or Pyro orange when unset or invalid. */
+function primaryColor() {
+  const hex = String(ConfigHelper.getSync('embed_color', '') || '').trim().replace(/^#/, '');
+  return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : DEFAULT_PRIMARY;
+}
+
 const COLORS = {
-  PRIMARY: '#FF6B35', // Pyro Orange
+  // Read on every access so that a change in the dashboard applies without a restart
+  get PRIMARY() { return primaryColor(); },
   SUCCESS: '#2ECC71',
   ERROR: '#E74C3C',
   INFO: '#3498DB',
@@ -10,9 +19,7 @@ const COLORS = {
 };
 
 function createEmbed({ title, description, fields, color = null, footer, thumbnail, image }) {
-  const customColor = ConfigHelper.getSync('embed_color', null);
-  const defaultPrimary = customColor || COLORS.PRIMARY;
-  const finalColor = color || defaultPrimary;
+  const finalColor = color || primaryColor();
 
   const embed = new EmbedBuilder()
     .setColor(finalColor)
@@ -44,6 +51,7 @@ function createEmbed({ title, description, fields, color = null, footer, thumbna
 
 module.exports = {
   COLORS,
+  primaryColor,
   success: (description, title = '✅ Succès') => createEmbed({ title, description, color: COLORS.SUCCESS }),
   error: (description, title = '❌ Erreur') => createEmbed({ title, description, color: COLORS.ERROR }),
   info: (description, title = 'ℹ️ Information') => createEmbed({ title, description, color: COLORS.INFO }),

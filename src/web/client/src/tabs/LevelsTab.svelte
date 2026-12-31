@@ -1,4 +1,5 @@
 <script>
+  import SectionTabs from '../components/SectionTabs.svelte';
   import SaveBar from '../components/SaveBar.svelte';
   import { Award, Zap, UserPlus, Trash2, Pencil, Plus, Save, Mic, ExternalLink } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
@@ -195,12 +196,14 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Award size={24} class="title-icon" /> Niveaux, Récompenses & Auto-Rôles</h2>
+      <h2><Award size={24} class="title-icon" /> Niveaux & XP</h2>
       <p class="section-desc">
         Configurez le système de progression par XP (messages et vocal), les multiplicateurs par salon et par rôle, les rôles de niveaux et les rôles d'arrivée.
       </p>
     </div>
   </div>
+
+  <SectionTabs sections={[{ label: 'XP par message', ids: ['levels-xp'] }, { label: 'XP vocal', ids: ['levels-voice-xp'] }, { label: 'Multiplicateurs', ids: ['levels-multipliers', 'levels-role-multipliers'] }, { label: 'Rôles', ids: ['levels-rewards', 'levels-autoroles'] }, { label: 'Classement', ids: ['levels-leaderboard'] }]} />
 
   <!-- SECTION 1: XP Core Config (Text Messages) -->
   <Card id="levels-xp" icon={Zap} title="Système de Niveaux & XP (Textuel)" subtitle="Gains d'XP par message écrit et canal d'annonce">
@@ -222,7 +225,6 @@
             min="1"
             required
           />
-          <small style="color:var(--text-muted); font-size: 0.75rem;">Attribué pour les messages courts (10 caractères ou moins).</small>
         </div>
 
         <div class="form-group">
@@ -234,7 +236,6 @@
             min="1"
             required
           />
-          <small style="color:var(--text-muted); font-size: 0.75rem;">Attribué pour les messages longs et détaillés (150+ caractères).</small>
         </div>
       </div>
 
@@ -248,7 +249,6 @@
             min="5"
             required
           />
-          <small style="color:var(--text-muted); font-size: 0.75rem;">Délai d'attente minimal entre deux attributions d'XP à un même utilisateur.</small>
         </div>
 
         <div class="form-group">
@@ -278,10 +278,12 @@
         />
       </div>
 
-      <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-        <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; color: #FFFFFF; display: flex; align-items: center; gap: 0.5rem;">
-          <Award size={18} style="color: var(--primary);" /> Classement Public en Ligne
-        </h4>
+      <SaveBar saving={savingXp} label="Enregistrer les paramètres" />
+    </form>
+  </Card>
+
+  <Card id="levels-leaderboard" title="Classement public">
+    <form on:submit|preventDefault={handleSaveXpConfig}>
 
         <Toggle
           id="xp_public_leaderboard"
@@ -311,14 +313,12 @@
             <span>Ouvrir la page du classement public</span>
           </a>
         </div>
-      </div>
-
+      
       <SaveBar saving={savingXp} label="Enregistrer les paramètres" />
     </form>
   </Card>
 
   <!-- SECTION 2: Voice XP System -->
-  <div style="margin-top: 1.5rem;">
     <Card id="levels-voice-xp" icon={Mic} title="Système de Gain d'XP Vocal" subtitle="Attribution périodique d'XP aux membres actifs dans les salons vocaux">
       <form on:submit|preventDefault={handleSaveVoiceXpConfig}>
         <Toggle
@@ -339,7 +339,6 @@
               required
               placeholder="Ex: 10"
             />
-            <small style="color:var(--text-muted); font-size: 0.75rem;">Montant d'XP brut attribué à chaque membre éligible.</small>
           </div>
 
           <div class="form-group">
@@ -353,7 +352,6 @@
               required
               placeholder="Ex: 60"
             />
-            <small style="color:var(--text-muted); font-size: 0.75rem;">Temps d'activité requis pour recevoir le gain (ex: 60s pour 1 minute).</small>
           </div>
 
           <div class="form-group">
@@ -367,7 +365,6 @@
               required
               placeholder="Ex: 2"
             />
-            <small style="color:var(--text-muted); font-size: 0.75rem;">Condition anti-solitaire (ex: au moins 2 personnes réelles pour que le vocal compte).</small>
           </div>
         </div>
 
@@ -390,10 +387,8 @@
         <SaveBar saving={savingVoiceXp} label="Enregistrer le vocal" />
       </form>
     </Card>
-  </div>
 
   <!-- SECTION 3: Multiplicateurs d'XP par Salon -->
-  <div style="margin-top: 1.5rem;">
     <Card id="levels-multipliers" icon={Zap} title="Multiplicateurs d'XP par Salon" subtitle="Bonus d'XP accordés dans certains salons textuels spécifiques">
       <form on:submit|preventDefault={handleAddMultiplier}>
         <div class="inline-form-row" style="grid-template-columns: 1fr 1fr auto;">
@@ -437,31 +432,27 @@
         <tr slot="row" let:item>
           <td><strong>#{item.channelName || item.channelId}</strong></td>
           <td><span class="num-shape num-shape-accent">× {item.multiplier}</span></td>
-          <td style="text-align: right; white-space: nowrap;">
+          <td><div class="row-actions">
             <button
-              class="btn btn-secondary"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem; margin-right: 6px;"
+              class="btn btn-secondary btn-icon"
               on:click={() => openEditChannelMultModal(item)}
-              title="Modifier"
+              title="Modifier" aria-label="Modifier"
             >
               <Pencil size={14} />
             </button>
             <button
-              class="btn btn-danger"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+              class="btn btn-danger btn-icon"
               on:click={() => deleteXpMultiplier(item.channelId)}
-              title="Supprimer"
+              title="Supprimer" aria-label="Supprimer"
             >
               <Trash2 size={14} />
             </button>
-          </td>
+          </div></td>
         </tr>
       </DataTable>
     </Card>
-  </div>
 
   <!-- SECTION 4: Multiplicateurs d'XP par Rôle -->
-  <div style="margin-top: 1.5rem;">
     <Card id="levels-role-multipliers" icon={Award} title="Multiplicateurs d'XP par Rôle" subtitle="Bonus d'XP accordés selon les rôles du membre (VIP, Boosters, Donateurs...)">
       <form on:submit|preventDefault={handleAddRoleMultiplier}>
         <div class="inline-form-row" style="grid-template-columns: 1fr 1fr auto;">
@@ -507,31 +498,27 @@
             <strong style="color: {item.roleColor || 'inherit'}">@{item.roleName}</strong>
           </td>
           <td><span class="num-shape num-shape-accent">× {item.multiplier}</span></td>
-          <td style="text-align: right; white-space: nowrap;">
+          <td><div class="row-actions">
             <button
-              class="btn btn-secondary"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem; margin-right: 6px;"
+              class="btn btn-secondary btn-icon"
               on:click={() => openEditRoleMultModal(item)}
-              title="Modifier"
+              title="Modifier" aria-label="Modifier"
             >
               <Pencil size={14} />
             </button>
             <button
-              class="btn btn-danger"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+              class="btn btn-danger btn-icon"
               on:click={() => deleteRoleXpMultiplier(item.roleId)}
-              title="Supprimer"
+              title="Supprimer" aria-label="Supprimer"
             >
               <Trash2 size={14} />
             </button>
-          </td>
+          </div></td>
         </tr>
       </DataTable>
     </Card>
-  </div>
 
   <!-- SECTION 5: Rôles Récompenses par Niveau -->
-  <div style="margin-top: 1.5rem;">
     <Card id="levels-rewards" icon={Award} title="Rôles Récompenses (Niveaux)" subtitle="Rôles attribués automatiquement quand un membre franchit un niveau">
       <form on:submit|preventDefault={handleAddReward}>
         <div class="inline-form-row" style="grid-template-columns: 140px 1fr 1fr auto;">
@@ -582,31 +569,27 @@
               <span class="badge badge-success">Cumulable</span>
             {/if}
           </td>
-          <td style="text-align: right; white-space: nowrap;">
+          <td><div class="row-actions">
             <button
-              class="btn btn-secondary"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem; margin-right: 6px;"
+              class="btn btn-secondary btn-icon"
               on:click={() => openEditRewardModal(item)}
-              title="Modifier"
+              title="Modifier" aria-label="Modifier"
             >
               <Pencil size={14} />
             </button>
             <button
-              class="btn btn-danger"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+              class="btn btn-danger btn-icon"
               on:click={() => deleteRoleReward(item.level)}
-              title="Supprimer"
+              title="Supprimer" aria-label="Supprimer"
             >
               <Trash2 size={14} />
             </button>
-          </td>
+          </div></td>
         </tr>
       </DataTable>
     </Card>
-  </div>
 
   <!-- SECTION 6: Auto-Rôles à l'Arrivée -->
-  <div style="margin-top: 1.5rem;">
     <Card id="levels-autoroles" icon={UserPlus} title="Rôles Automatiques (Auto-Roles)" subtitle="Attribués immédiatement aux nouveaux arrivants sur le serveur">
       <form on:submit|preventDefault={handleAddAutoRole}>
         <div class="inline-form-row" style="grid-template-columns: 1fr auto;">
@@ -630,27 +613,24 @@
       </form>
 
       <DataTable
-        headers={['Nom du Rôle', 'ID Discord', 'Action']}
+        headers={['Nom du Rôle', 'Action']}
         items={$dashboardData.autoRoles}
         emptyMessage="Aucun auto-rôle configuré."
       >
         <tr slot="row" let:item>
           <td><strong>@{item.roleName}</strong></td>
-          <td><code>{item.roleId}</code></td>
-          <td style="text-align: right;">
+          <td><div class="row-actions">
             <button
-              class="btn btn-danger"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+              class="btn btn-danger btn-icon"
               on:click={() => deleteAutoRole(item.roleId)}
-              title="Supprimer"
+              title="Supprimer" aria-label="Supprimer"
             >
               <Trash2 size={14} />
             </button>
-          </td>
+          </div></td>
         </tr>
       </DataTable>
     </Card>
-  </div>
 
   <!-- Modal: Modifier une Récompense de Rôle -->
   <Modal bind:open={showEditRewardModal} title="Modifier la Récompense de Niveau">

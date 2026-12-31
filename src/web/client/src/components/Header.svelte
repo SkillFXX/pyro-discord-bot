@@ -271,9 +271,9 @@
   }
 
   .badge-admin {
-    background: rgba(239, 73, 11, 0.15);
+    background: color-mix(in srgb, var(--primary) 15%, transparent);
     color: var(--primary);
-    border: 1px solid rgba(239, 73, 11, 0.3);
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   }
 
   .badge-auditor {

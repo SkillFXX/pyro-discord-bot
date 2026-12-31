@@ -40,6 +40,7 @@
   --primary-hover: #ff5d24;       /* Survol (Hover) */
   --primary-subtle: rgba(239, 73, 11, 0.12); /* Surfaces actives / Badges */
   --primary-border: rgba(239, 73, 11, 0.35);
+  --on-primary: #ffffff;
 
   /* 4. Accents d'État (Solid & Subtle) */
   --success: #22c55e;
@@ -142,7 +143,7 @@ a:hover {
 /* The ONE Primary Action (Flat Accent Fill) */
 .btn-primary {
   background-color: var(--primary);
-  color: var(--text-primary);
+  color: var(--on-primary);
   border-color: var(--primary);
 }
 
@@ -865,3 +866,138 @@ tr:hover td {
     bottom: 1rem;
   }
 }
+
+/* =========================================================
+ * One size for every control, one layout for every card grid
+ * ========================================================= */
+.btn {
+  min-height: 38px;
+  padding: 0 1rem;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.btn-sm { min-height: 32px; padding: 0 0.75rem; font-size: 0.8rem; }
+.btn.btn-icon { width: 32px; min-height: 32px; height: 32px; padding: 0; flex-shrink: 0; }
+
+input[type="text"], input[type="password"], input[type="number"], input[type="url"],
+input[type="date"], input[type="time"], input[type="datetime-local"], select {
+  height: 38px;
+}
+
+/* Title on the left, actions on the right, on every page */
+.page-title-row { flex-wrap: nowrap; align-items: flex-start; }
+.page-title-row > :first-child { flex: 1; min-width: 0; }
+.page-actions, .header-actions { display: flex; gap: 0.5rem; flex-shrink: 0; flex-wrap: wrap; }
+
+.row-actions { display: flex; justify-content: flex-end; gap: 0.4rem; }
+
+/* Cards of a same grid always share the same size; their actions sit at the bottom */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 700px) {
+  .page-title-row { flex-wrap: wrap; }
+  .page-actions, .header-actions { width: 100%; }
+  .page-actions > .btn, .header-actions > .btn { flex: 1; }
+  .btn { white-space: normal; }
+}
+
+/* Messages and polls are listed one under the other: same card height in both grids */
+.publication-grid > * { min-height: 250px; }
+
+/* Shortcut values (durations...) share one width */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.chip-grid .btn { padding: 0 0.4rem; }
+/* The page behind the card editor does not scroll */
+body:has(.studio-overlay) { overflow: hidden; }
+
+/* =========================================================
+ * Flat layout: no box inside a box.
+ * One frame per section or item; whatever is inside it stays unframed.
+ * ========================================================= */
+.content-area { max-width: 960px; }
+.section-desc, .title-icon { display: none; }
+@media (min-width: 701px) { .page-title-row { align-items: center; } }
+
+.table-container { background: none; border: none; border-radius: 0; }
+th { background: none; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tr:hover td { background: none; }
+
+.num-shape, .num-shape-accent {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+}
+
+
+/* Sub-views look the same everywhere: an underlined word */
+.subtabs { display: flex; gap: 1.5rem; padding: 0; background: none; border-bottom: 1px solid var(--border); }
+.subtab-btn,
+.subtab-btn:hover,
+.subtab-btn.active {
+  padding: 0 0 0.65rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.subtab-btn.active { border-bottom-color: var(--primary); }
+.section-tabs::-webkit-scrollbar { display: none; }
+
+/* Native controls follow the theme instead of the browser's grey and blue */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--primary) var(--fill, 50%), var(--surface-active) var(--fill, 50%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--surface-active); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--primary); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: var(--text-primary); }
+input[type="range"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 1rem; align-items: end; }
+.table-subtabs { gap: 1.5rem; padding-bottom: 0; }
+/* A framed table keeps its inner margin */
+.table-card th:first-child, .table-card td:first-child { padding-left: 1rem; }
+.table-card th:last-child, .table-card td:last-child { padding-right: 1rem; }
+
+/* Colour pickers show the colour, not the browser's grey frame */
+input[type="color"] { padding: 0; border: none; background: none; cursor: pointer; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: none; border-radius: var(--radius-sm); }
+input[type="color"]::-moz-color-swatch { border: none; border-radius: var(--radius-sm); }

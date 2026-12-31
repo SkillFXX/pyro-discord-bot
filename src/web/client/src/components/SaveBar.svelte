@@ -92,6 +92,10 @@
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
   }
 
+  .save-bar:not(.dirty) {
+    display: none;
+  }
+
   .save-status {
     font-size: 0.82rem;
     color: var(--text-muted);
@@ -106,5 +110,15 @@
     display: flex;
     gap: 0.5rem;
     margin-left: auto;
+  }
+
+  /* Inside a section, a line is enough: no frame within a frame */
+  :global(.card) .save-bar {
+    padding: 1rem 0 0;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
   }
 </style>

@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require('discord.js');
 const { ConfigHelper, LOG_CONFIG_KEYS } = require('../database');
+const { primaryColor } = require('../bot/utils/embeds');
 
 // Default fallback configuration mapping
 const defaultKeyMap = new Map(LOG_CONFIG_KEYS.map(item => [item.key, item.default]));
@@ -42,7 +43,7 @@ async function getLogChannel(client) {
  * @param {object} options
  * @param {string} options.title
  * @param {string} [options.description]
- * @param {string} [options.color='#FF6B35']
+ * @param {string} [options.color] Defaults to the dashboard main colour
  * @param {Array<{name: string, value: string, inline?: boolean}>} [options.fields]
  * @param {{name?: string, iconURL?: string}} [options.author]
  * @param {string} [options.thumbnail]
@@ -54,7 +55,7 @@ async function getLogChannel(client) {
 async function log(client, eventKey, {
   title,
   description,
-  color = '#FF6B35',
+  color = primaryColor(),
   fields = [],
   author = null,
   thumbnail = null,

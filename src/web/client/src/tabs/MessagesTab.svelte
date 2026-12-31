@@ -17,9 +17,12 @@
     Hash, 
     Save, 
     HelpCircle,
-    Inbox
+    Inbox,
+    ChartBar
   } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
+  import PollsSection from '../components/PollsSection.svelte';
+  import { primaryColor } from '../stores/theme';
   import { 
     dashboardData, 
     fetchCustomMessages, 
@@ -34,7 +37,9 @@
 
   let messages = [];
   let loading = true;
-  let activeFilter = 'all'; // 'all' | 'text' | 'embed' | 'form'
+  let activeFilter = 'all'; // 'all' | 'text' | 'embed' | 'form' | 'poll'
+  let pollsSection;
+  let pollCount = 0;
   let searchQuery = '';
 
   // Editor State
@@ -49,7 +54,7 @@
   let formContent = '';
   
   // Embed Data
-  let embedColor = '#ef490b';
+  let embedColor = '';
   let embedTitle = '';
   let embedUrl = '';
   let embedDescription = '';
@@ -85,8 +90,8 @@
   // Confirm delete modal
   let deleteTarget = null;
 
-  const colorPresets = [
-    { name: 'Pyro Orange', color: '#ef490b' },
+  $: colorPresets = [
+    { name: 'Couleur principale', color: $primaryColor },
     { name: 'Discord Blurple', color: '#5865f2' },
     { name: 'Vert Émeraude', color: '#2ecc71' },
     { name: 'Rouge Rubis', color: '#e74c3c' },
@@ -137,7 +142,7 @@
     formContent = '';
     
     // Reset Embed
-    embedColor = '#ef490b';
+    embedColor = $primaryColor;
     embedTitle = '';
     embedUrl = '';
     embedDescription = '';
@@ -181,7 +186,7 @@
       emb = {};
     }
 
-    embedColor = emb.color || '#ef490b';
+    embedColor = emb.color || $primaryColor;
     embedTitle = emb.title || '';
     embedUrl = emb.url || '';
     embedDescription = emb.description || '';
@@ -390,15 +395,19 @@
   <!-- Page Header -->
   <div class="page-title-row">
     <div>
-      <h2><MessageSquare size={24} class="title-icon" /> Messages, Embeds & Formulaires</h2>
+      <h2><MessageSquare size={24} class="title-icon" /> Messages & Sondages</h2>
       <p class="section-desc">
-        Créez, publiez et modifiez des annonces, des règles en embed et des formulaires interactifs (candidatures, suggestions) sur vos salons Discord.
+        Tout ce que le bot publie dans vos salons : annonces, embeds, formulaires et sondages programmés avec leurs statistiques.
       </p>
     </div>
     <div class="header-actions">
       <button class="btn btn-primary" on:click={() => openCreateModal('embed')}>
         <Plus size={16} />
-        <span>Créer un Message / Formulaire</span>
+        <span>Message / Formulaire</span>
+      </button>
+      <button class="btn btn-secondary" on:click={() => pollsSection.openCreate()}>
+        <ChartBar size={16} />
+        <span>Nouveau sondage</span>
       </button>
     </div>
   </div>
@@ -411,7 +420,7 @@
         class:active={activeFilter === 'all'} 
         on:click={() => (activeFilter = 'all')}
       >
-        Tous ({messages.length})
+        Tous ({messages.length + pollCount})
       </button>
       <button 
         class="filter-tab-btn" 
@@ -437,6 +446,14 @@
         <FileText size={14} />
         Formulaires
       </button>
+      <button
+        class="filter-tab-btn"
+        class:active={activeFilter === 'poll'}
+        on:click={() => (activeFilter = 'poll')}
+      >
+        <ChartBar size={14} />
+        Sondages ({pollCount})
+      </button>
     </div>
 
     <div class="search-box">
@@ -455,12 +472,14 @@
   </div>
 
   <!-- Messages List -->
-  {#if loading}
+  {#if activeFilter === 'poll'}
+    <!-- polls only, listed below -->
+  {:else if loading}
     <div class="loading-state">
       <div class="spinner"></div>
       <p>Chargement des messages...</p>
     </div>
-  {:else if filteredMessages.length === 0}
+  {:else if filteredMessages.length === 0 && !(activeFilter === 'all' && pollCount > 0)}
     <div class="empty-state-card">
       <Inbox size={48} class="empty-icon text-muted" />
       <h3>Aucun message trouvé</h3>
@@ -486,7 +505,7 @@
       {/if}
     </div>
   {:else}
-    <div class="messages-grid">
+    <div class="card-grid publication-grid">
       {#each filteredMessages as msg (msg.id)}
         <div class="message-item-card">
           <div class="item-header">
@@ -550,7 +569,7 @@
               </p>
             {:else}
               {@const emb = typeof msg.embedData === 'string' ? JSON.parse(msg.embedData || '{}') : msg.embedData}
-              <div class="item-mini-embed" style="border-left-color: {emb?.color || '#ef490b'};">
+              <div class="item-mini-embed" style="border-left-color: {emb?.color || $primaryColor};">
                 <span class="mini-embed-title">{emb?.title || msg.name}</span>
                 {#if emb?.description}
                   <p class="mini-embed-desc">{emb.description.slice(0, 100)}{emb.description.length > 100 ? '...' : ''}</p>
@@ -604,6 +623,14 @@
       {/each}
     </div>
   {/if}
+
+  <PollsSection
+    bind:this={pollsSection}
+    bind:count={pollCount}
+    visible={activeFilter === 'all' || activeFilter === 'poll'}
+    withHeading={activeFilter === 'all'}
+    {searchQuery}
+  />
 </div>
 
 <!-- ========================================================
@@ -737,7 +764,7 @@
                 <label>Couleur de la bordure</label>
                 <div class="color-picker-row">
                   <input type="color" bind:value={embedColor} class="color-input" />
-                  <input type="text" bind:value={embedColor} class="form-control color-hex-input" placeholder="#ef490b" />
+                  <input type="text" bind:value={embedColor} class="form-control color-hex-input" placeholder={$primaryColor} />
                   <div class="preset-colors">
                     {#each colorPresets as preset}
                       <button
@@ -1249,14 +1276,6 @@
     gap: 1.5rem;
   }
 
-  .page-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
   /* TOOLBAR */
   .toolbar-card {
     background: var(--surface);
@@ -1324,12 +1343,6 @@
   }
 
   /* MESSAGES GRID */
-  .messages-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.25rem;
-  }
-
   .message-item-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1337,11 +1350,6 @@
     display: flex;
     flex-direction: column;
     transition: transform 0.15s, border-color 0.15s;
-  }
-
-  .message-item-card:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
   }
 
   .item-header {
@@ -1370,7 +1378,7 @@
   }
 
   .type-embed {
-    background: rgba(239, 73, 11, 0.15);
+    background: color-mix(in srgb, var(--primary) 15%, transparent);
     color: var(--primary);
     border: 1px solid var(--primary-border);
   }
@@ -1497,8 +1505,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-sm);
     background: transparent;
     border: 1px solid var(--border);
@@ -2298,7 +2306,7 @@
   .spinner {
     width: 32px;
     height: 32px;
-    border: 3px solid rgba(239, 73, 11, 0.2);
+    border: 3px solid color-mix(in srgb, var(--primary) 20%, transparent);
     border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
@@ -2307,4 +2315,27 @@
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
+
+  /* Long texts never make one card taller than the others */
+  .item-preview-text,
+  .mini-embed-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Flat: no frame inside a section */
+  .filter-tab-btn:not(.active) { border-color: transparent; background: none; }
+  .item-header { padding-bottom: 0; border: none; }
+  .item-footer { padding-top: 0; background: none; border: none; }
+  .item-type-badge, .channel-chip, .submissions-chip { padding: 0; background: none; border: none; }
+  .item-mini-embed { padding-top: 0; padding-bottom: 0; background: none; border-radius: 0; }
+  .btn-icon { border-color: transparent; }
+  .form-section { padding: 0; background: none; border: none; }
+  .field-item, .question-item, .submission-card {
+    padding: 0.85rem 0; background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0;
+  }
+  .sub-answer-box { padding: 0; background: none; border: none; }
+  .type-btn-desc, .modal-sub, .modal-icon-badge { display: none; }
 </style>

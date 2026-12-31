@@ -26,9 +26,9 @@
       const weeks = sec / 604800;
       return `${weeks} semaine${weeks > 1 ? 's' : ''} (${sec / 86400}j)`;
     }
-    if (sec >= 86400) return `${sec / 86400} jour(s) (${sec}s)`;
-    if (sec >= 3600) return `${sec / 3600} heure(s) (${sec}s)`;
-    if (sec >= 60) return `${sec / 60} minute(s) (${sec}s)`;
+    if (sec >= 86400) return `${sec / 86400} jour(s)`;
+    if (sec >= 3600) return `${sec / 3600} heure(s)`;
+    if (sec >= 60) return `${sec / 60} minute(s)`;
     return `${sec} seconde(s)`;
   }
 
@@ -91,17 +91,18 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Shield size={24} class="title-icon" /> Sanctions Automatiques de Modération</h2>
+      <h2><Shield size={24} class="title-icon" /> Modération</h2>
       <p class="section-desc">
         Configurez des sanctions déclenchées automatiquement lorsqu'un membre accumule un seuil précis d'avertissements.
       </p>
     </div>
   </div>
 
-  <div class="grid-2">
+  <div>
     <!-- Form Card -->
     <Card id="mod-add" icon={Plus} title="Ajouter un Seuil de Sanction" subtitle="Définir une action automatique sur avertissement">
       <form on:submit|preventDefault={handleAdd}>
+        <div class="grid-2">
         <div class="form-group">
           <label for="warns_count">Nombre d'avertissements (seuil)</label>
           <input
@@ -121,14 +122,12 @@
             <option value="ban">Bannissement définitif</option>
           </select>
         </div>
+        </div>
 
         {#if action === 'mute'}
           <div class="form-group">
             <label for="warn_duration">
               Durée du Mute (en secondes)
-              <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400; margin-left:6px;">
-                (Max : 28 jours = 2 419 200s)
-              </span>
             </label>
             <input
               id="warn_duration"
@@ -139,13 +138,13 @@
               required
               placeholder="Ex: 86400 (1 jour)"
             />
-            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 600)}>10 min (600s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 3600)}>1 heure (3600s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 86400)}>1 jour (86400s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 604800)}>7 jours (604800s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 1209600)}>14 jours (1209600s)</button>
-              <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (duration = 2419200)}>28 jours Max (2419200s)</button>
+            <div class="chip-grid">
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 600)}>10 min</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 3600)}>1 heure</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 86400)}>1 jour</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 604800)}>7 jours</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 1209600)}>14 jours</button>
+              <button type="button" class="btn btn-secondary btn-sm" on:click={() => (duration = 2419200)}>28 jours Max</button>
             </div>
             {#if duration > 2419200}
               <p style="color: var(--danger); font-size: 0.8rem; margin-top: 0.4rem; display: flex; align-items: center; gap: 5px;">
@@ -156,32 +155,17 @@
           </div>
         {/if}
 
-        <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">
+        <p class="help-text">La sanction s'applique quand un membre atteint exactement ce nombre d'avertissements.</p>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
           Ajouter le seuil
         </button>
       </form>
     </Card>
 
-    <!-- Info / Guide Card -->
-    <Card id="mod-guide" icon={AlertTriangle} title="Fonctionnement" subtitle="Comment s'appliquent les sanctions">
-      <div style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
-        <p>
-          Lorsqu'un membre reçoit un avertissement via la commande de modération ou le système d'Automod :
-        </p>
-        <ul style="padding-left: 1.25rem; margin: 0.5rem 0;">
-          <li>Le bot calcule le nombre total d'avertissements actifs de l'utilisateur.</li>
-          <li>Si le compte correspond exactement au seuil configuré, la sanction est appliquée immédiatement.</li>
-          <li>Un message de notification est envoyé dans le salon de logs et en message privé au membre.</li>
-        </ul>
-        <p style="margin-bottom:0;">
-          💡 <em>Astuce : vous pouvez créer des paliers croissants (ex: 3 warns = 1h de mute, 5 warns = 1 jour, 7 warns = ban).</em>
-        </p>
-      </div>
-    </Card>
   </div>
 
   <!-- Table of Configured Warn Actions -->
-  <div style="margin-top: 1.5rem;">
     <Card id="mod-table" icon={Shield} title="Seuils Actuels" subtitle="Liste des actions configurées par palier de warns">
       <DataTable
         headers={['Seuil (Warns)', 'Sanction', 'Durée', 'Actions']}
@@ -203,30 +187,25 @@
           <td>
             <span class="num-shape">{formatDuration(item.duration)}</span>
           </td>
-          <td style="text-align: right; white-space: nowrap;">
+          <td><div class="row-actions">
             <button
-              class="btn btn-secondary"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem; margin-right: 6px;"
+              class="btn btn-secondary btn-icon"
               on:click={() => openEditModal(item)}
-              title="Modifier ce seuil"
+              title="Modifier ce seuil" aria-label="Modifier ce seuil"
             >
-              <Pencil size={14} style="vertical-align: middle; margin-right: 4px;" />
-              Modifier
+              <Pencil size={14} />
             </button>
             <button
-              class="btn btn-danger"
-              style="padding: 0.35rem 0.6rem; font-size: 0.8rem;"
+              class="btn btn-danger btn-icon"
               on:click={() => deleteWarnAction(item.warnsCount)}
-              title="Supprimer ce seuil"
+              title="Supprimer ce seuil" aria-label="Supprimer ce seuil"
             >
-              <Trash2 size={14} style="vertical-align: middle; margin-right: 4px;" />
-              Supprimer
+              <Trash2 size={14} />
             </button>
-          </td>
+          </div></td>
         </tr>
       </DataTable>
     </Card>
-  </div>
 
   <!-- Modal: Modifier un Seuil d'Avertissement -->
   <Modal bind:open={showEditModal} title="Modifier le Seuil d'Avertissement">
@@ -256,9 +235,6 @@
         <div class="form-group">
           <label for="edit_warn_duration">
             Durée du Mute (en secondes)
-            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400; margin-left:6px;">
-              (Max : 28 jours = 2 419 200s)
-            </span>
           </label>
           <input
             id="edit_warn_duration"
@@ -268,12 +244,12 @@
             max="2419200"
             required
           />
-          <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (editDuration = 600)}>10 min</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (editDuration = 3600)}>1 heure</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (editDuration = 86400)}>1 jour</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (editDuration = 604800)}>7 jours</button>
-            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding: 0.25rem 0.5rem;" on:click={() => (editDuration = 2419200)}>28 jours Max</button>
+          <div class="chip-grid">
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => (editDuration = 600)}>10 min</button>
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => (editDuration = 3600)}>1 heure</button>
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => (editDuration = 86400)}>1 jour</button>
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => (editDuration = 604800)}>7 jours</button>
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => (editDuration = 2419200)}>28 jours Max</button>
           </div>
           {#if editDuration > 2419200}
             <p style="color: var(--danger); font-size: 0.8rem; margin-top: 0.4rem; display: flex; align-items: center; gap: 5px;">

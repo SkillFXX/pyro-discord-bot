@@ -48,7 +48,7 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Palette size={24} class="title-icon" /> Personnalisation & Apparence</h2>
+      <h2><Palette size={24} class="title-icon" /> Personnalisation</h2>
       <p class="section-desc">
         Personnalisez la présence, le statut Discord et l'apparence des messages embeds de votre bot Pyro.
       </p>
@@ -314,5 +314,8 @@
   .footer-time {
     opacity: 0.6;
   }
+
+  /* Flat: no frame inside a section */
+  .presence-box { padding: 0; background: none; border: none; }
 </style>
 

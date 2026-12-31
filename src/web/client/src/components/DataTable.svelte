@@ -9,7 +9,7 @@
     <thead>
       <tr>
         {#each headers as header}
-          <th>{header}</th>
+          <th style:text-align={header === 'Actions' ? 'right' : null}>{header}</th>
         {/each}
       </tr>
     </thead>

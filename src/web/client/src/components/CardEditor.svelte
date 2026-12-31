@@ -1,4 +1,5 @@
 <script>
+  import { rangeFill } from '../actions/rangeFill.js';
   import { onMount, tick } from 'svelte';
   import { 
     Image as ImageIcon, 
@@ -13,19 +14,21 @@
     Type, 
     Palette, 
     Eye, 
-    ChevronDown,
-    ChevronUp,
+    X,
+    Pencil,
     Info
   } from '@lucide/svelte';
   import Toggle from './Toggle.svelte';
   import Modal from './Modal.svelte';
+  import { portal } from '../actions/portal';
   import { dashboardData, fetchCardConfig, saveCardConfig, testSendCard } from '../stores/data';
   import { showToast } from '../stores/toast';
+  import { primaryColor, themeCardColors } from '../stores/theme';
 
   // Props
   export let type = 'welcome'; // 'welcome' | 'leave' | 'levelup' | 'niveau'
   export let title = 'Carte Graphique Personnalisée';
-  export let subtitle = 'Générez et envoyez une image personnalisée sur Discord';
+  export const subtitle = 'Générez et envoyez une image personnalisée sur Discord';
 
   let isSaving = false;
   let isTesting = false;
@@ -36,6 +39,22 @@
 
   // Local card configuration state
   let config = null;
+  let savedSnapshot = 'null';
+
+  function openEditor() {
+    isExpanded = true;
+    activeTab = 'presets';
+  }
+
+  async function closeEditor() {
+    if (JSON.stringify(config) !== savedSnapshot) {
+      if (!confirm('Fermer sans enregistrer les modifications de cette carte ?')) return;
+      config = JSON.parse(savedSnapshot);
+      await tick();
+      loadBgImage();
+    }
+    isExpanded = false;
+  }
   let canvasElement;
   let selectedTextIndex = 0;
 
@@ -66,7 +85,7 @@
   // Available Presets
   const presets = [
     {
-      name: 'Pyro Glow (Orange)',
+      name: 'Pyro Glow (couleur principale)',
       border: '#ef490b',
       gradient: ['#0d0c1d', '#1f1538', '#110c22'],
       textColor: '#ef490b'
@@ -166,10 +185,7 @@
       config = await fetchCardConfig(type);
     }
 
-    if (config && config.enabled) {
-      isExpanded = true;
-    }
-
+    savedSnapshot = JSON.stringify(config);
     selectedTextIndex = 0;
     await tick();
     loadBgImage();
@@ -231,12 +247,16 @@
     return { x0, y0, x1, y1 };
   }
 
+  // Redraw when the main colour changes
+  $: if ($primaryColor && canvasElement) renderClientCanvas();
+
   function renderClientCanvas() {
     if (!canvasElement || !config) return;
+    const themed = themeCardColors(config, $primaryColor);
     const ctx = canvasElement.getContext('2d');
-    const width = config.width || 900;
-    const height = config.height || 400;
-    const borderRadius = config.borderRadius ?? 24;
+    const width = themed.width || 900;
+    const height = themed.height || 400;
+    const borderRadius = themed.borderRadius ?? 24;
 
     canvasElement.width = width;
     canvasElement.height = height;
@@ -254,7 +274,7 @@
     ctx.clip();
 
     // 2. Background
-    const bg = config.background || {};
+    const bg = themed.background || {};
     if (bg.type === 'color') {
       ctx.fillStyle = bg.color || '#14161b';
       ctx.fillRect(0, 0, width, height);
@@ -301,7 +321,7 @@
     }
 
     // 3. Avatar
-    const av = config.avatar || {};
+    const av = themed.avatar || {};
     if (av.enabled !== false && cachedAvatarImg) {
       const avX = av.x ?? 450;
       const avY = av.y ?? 135;
@@ -345,7 +365,7 @@
     }
 
     // 3b. XP Progress Bar
-    const pb = config.progressBar || {};
+    const pb = themed.progressBar || {};
     if (pb.enabled) {
       const pbX = pb.x ?? 260;
       const pbY = pb.y ?? 285;
@@ -367,7 +387,7 @@
       ctx.fill();
       if (ratio > 0) {
         const barGradient = ctx.createLinearGradient(pbX, 0, pbX + pbW, 0);
-        barGradient.addColorStop(0, pb.fillColor || '#ef490b');
+        barGradient.addColorStop(0, pb.fillColor || $primaryColor);
         barGradient.addColorStop(1, pb.fillColorEnd || pb.fillColor || '#f1c40f');
         ctx.fillStyle = barGradient;
         pill(Math.max(pbH, pbW * ratio));
@@ -377,7 +397,7 @@
     }
 
     // 4. Text Layers
-    const texts = config.texts || [];
+    const texts = themed.texts || [];
     texts.forEach((layer) => {
       const formatted = formatVar(layer.text);
       if (!formatted) return;
@@ -403,7 +423,7 @@
     });
 
     // 5. Border
-    const border = config.border || {};
+    const border = themed.border || {};
     if (border.enabled !== false && border.width > 0) {
       ctx.save();
       if (border.glow && border.glowColor) {
@@ -417,7 +437,7 @@
       } else {
         ctx.rect(halfBorder, halfBorder, width - border.width, height - border.width);
       }
-      ctx.strokeStyle = border.color || '#ef490b';
+      ctx.strokeStyle = border.color || $primaryColor;
       ctx.lineWidth = border.width;
       ctx.stroke();
       ctx.restore();
@@ -597,6 +617,7 @@
     try {
       const ok = await saveCardConfig(type, config);
       if (ok) {
+        savedSnapshot = JSON.stringify(config);
         showToast(`Carte "${title}" sauvegardée avec succès !`, 'success');
       } else {
         showToast('Erreur lors de la sauvegarde de la carte', 'error');
@@ -609,79 +630,32 @@
   }
 </script>
 
-<div class="card-editor-wrapper">
-  {#if !config || !config.enabled}
-    <!-- Clean Single Callout (No Nested Boxes) -->
-    <div class="flat-callout-hero">
-      <div class="hero-left">
-        <div class="hero-icon">
-          <ImageIcon size={22} />
+<div class="card-entry">
+  <div class="entry-text">
+    <span class="entry-title">{title}</span>
+  </div>
+  <span class="badge {config?.enabled ? 'badge-success' : ''} entry-state">{config?.enabled ? 'Activée' : 'Désactivée'}</span>
+  <button type="button" class="btn btn-secondary entry-button" on:click={() => (config?.enabled ? openEditor() : enableAndCreateCard())}>
+    {#if config?.enabled}<Pencil size={14} /> Modifier{:else}<Plus size={14} /> Activer{/if}
+  </button>
+</div>
+
+{#if isExpanded && config}
+  <div class="studio-overlay" use:portal role="presentation">
+    <div class="studio" role="dialog" aria-modal="true" aria-label={title}>
+      <header class="studio-header">
+        <div class="studio-heading">
+          <h3>{title}</h3>
         </div>
-        <div>
-          <span class="hero-title">{title}</span>
-          <p class="hero-sub">{subtitle}</p>
+        <div class="studio-enabled">
+          <Toggle id={`card_enabled_${type}`} label="Envoi activé" bind:checked={config.enabled} />
         </div>
-      </div>
+        <button type="button" class="btn btn-ghost btn-icon" on:click={closeEditor} aria-label="Fermer"><X size={18} /></button>
+      </header>
 
-      <button type="button" class="btn btn-primary btn-sm" on:click={enableAndCreateCard}>
-        <Plus size={15} /> Créer & Personnaliser la carte
-      </button>
-    </div>
-  {:else}
-    <!-- Clean Top Bar -->
-    <div class="studio-topbar">
-      <div class="topbar-left">
-        <div class="badge-active">Active</div>
-        <Toggle 
-          id={`card_enabled_${type}`} 
-          label="Activer l'envoi sur Discord" 
-          bind:checked={config.enabled}
-        />
-      </div>
-
-      <div class="topbar-actions">
-        <button 
-          type="button" 
-          class="btn btn-secondary btn-sm" 
-          on:click={() => (isExpanded = !isExpanded)}
-        >
-          {#if isExpanded}
-            <ChevronUp size={14} /> Masquer l'Éditeur
-          {:else}
-            <ChevronDown size={14} /> Modifier la Carte
-          {/if}
-        </button>
-
-        <button type="button" class="btn btn-secondary btn-sm" on:click={downloadCanvas} title="Télécharger le PNG">
-          <Download size={14} /> PNG
-        </button>
-
-        <button type="button" class="btn btn-secondary btn-sm" on:click={openTestModal} title="Tester sur Discord">
-          <Send size={14} /> Tester
-        </button>
-
-        <button type="button" class="btn btn-primary btn-sm" on:click={handleSave} disabled={isSaving}>
-          <Save size={14} /> {isSaving ? 'Enregistrement...' : 'Sauvegarder'}
-        </button>
-      </div>
-    </div>
-
-    {#if isExpanded}
-      <!-- Side-by-Side Studio Layout (Sticky Canvas Left, Flat Tabs Right) -->
-      <div class="studio-split-layout">
-        
-        <!-- LEFT COLUMN: Sticky Canvas & Live Preview + Send Mode -->
+      <div class="studio-body">
         <div class="studio-left-column">
-          <div class="sticky-preview-box">
-            <div class="preview-badge-row">
-              <span class="preview-tag">
-                <Eye size={13} /> Prévisualisation en direct
-              </span>
-              <button type="button" class="btn-reset" on:click={resetToDefault} title="Réinitialiser les couleurs et textes">
-                <RotateCcw size={12} /> Réinitialiser
-              </button>
-            </div>
-
+          <span class="column-title"><Eye size={14} /> Aperçu</span>
             <!-- Canvas Viewport -->
             <div class="canvas-box">
               <canvas bind:this={canvasElement}></canvas>
@@ -690,7 +664,7 @@
             <!-- Delivery Mode Selector with Clear Explanation -->
             <div class="delivery-options-box">
               <label for={`send_mode_${type}`} class="delivery-label">
-                Format de diffusion Discord :
+                Comment la carte est envoyée
               </label>
 
               <select id={`send_mode_${type}`} bind:value={config.sendMode} class="delivery-select">
@@ -712,16 +686,6 @@
               </div>
             </div>
 
-            <!-- Quick Action Buttons under Preview -->
-            <div class="preview-action-row">
-              <button type="button" class="btn btn-primary" on:click={handleSave} disabled={isSaving} style="flex:1;">
-                <Save size={15} /> {isSaving ? 'Enregistrement...' : 'Sauvegarder la Carte'}
-              </button>
-              <button type="button" class="btn btn-secondary" on:click={openTestModal} title="Envoyer sur un salon Discord">
-                <Send size={15} /> Tester
-              </button>
-            </div>
-          </div>
         </div>
 
         <!-- RIGHT COLUMN: Flat Tabbed Controls (No Nested Boxes) -->
@@ -763,7 +727,7 @@
               class="flat-nav-btn {activeTab === 'texts' ? 'active' : ''}" 
               on:click={() => (activeTab = 'texts')}
             >
-              <Type size={14} /> Textes & Variables
+              <Type size={14} /> Textes
             </button>
           </div>
 
@@ -804,7 +768,7 @@
                   <div class="form-group">
                     <label for={`grad_angle_${type}`}>Angle ({config.background.gradient.angle || 135}°)</label>
                     <input 
-                      type="range" 
+                      type="range" use:rangeFill={config.background.gradient.angle} 
                       id={`grad_angle_${type}`} 
                       min="0" 
                       max="360" 
@@ -863,7 +827,7 @@
                 <div class="form-group">
                   <label for={`overlay_opacity_${type}`}>Assombrissement ({Math.round((config.background.overlayOpacity ?? 0.45) * 100)}%)</label>
                   <input 
-                    type="range" 
+                    type="range" use:rangeFill={config.background.overlayOpacity} 
                     id={`overlay_opacity_${type}`} 
                     min="0" 
                     max="0.95" 
@@ -882,7 +846,7 @@
                 <div class="form-group">
                   <label for={`card_radius_${type}`}>Rayon des Coins ({config.borderRadius ?? 24}px)</label>
                   <input 
-                    type="range" 
+                    type="range" use:rangeFill={config.borderRadius} 
                     id={`card_radius_${type}`} 
                     min="0" 
                     max="40" 
@@ -895,7 +859,7 @@
                 <div class="form-group">
                   <label for={`card_border_width_${type}`}>Épaisseur Bordure ({config.border.width ?? 2}px)</label>
                   <input 
-                    type="range" 
+                    type="range" use:rangeFill={config.border.width} 
                     id={`card_border_width_${type}`} 
                     min="0" 
                     max="8" 
@@ -965,7 +929,7 @@
                   <div class="form-group">
                     <label for={`av_size_${type}`}>Diamètre / Taille ({config.avatar.size || 130}px)</label>
                     <input 
-                      type="range" 
+                      type="range" use:rangeFill={config.avatar.size} 
                       id={`av_size_${type}`} 
                       min="70" 
                       max="200" 
@@ -980,7 +944,7 @@
                   <div class="form-group">
                     <label for={`av_x_${type}`}>Position Horizontale X ({config.avatar.x || 450}px)</label>
                     <input 
-                      type="range" 
+                      type="range" use:rangeFill={config.avatar.x} 
                       id={`av_x_${type}`} 
                       min="100" 
                       max="800" 
@@ -998,7 +962,7 @@
                   <div class="form-group">
                     <label for={`av_y_${type}`}>Position Verticale Y ({config.avatar.y || 135}px)</label>
                     <input 
-                      type="range" 
+                      type="range" use:rangeFill={config.avatar.y} 
                       id={`av_y_${type}`} 
                       min="70" 
                       max="330" 
@@ -1059,22 +1023,22 @@
                 <div class="grid-2">
                   <div class="form-group">
                     <label for={`pb_x_${type}`}>Position X ({config.progressBar.x}px)</label>
-                    <input type="range" id={`pb_x_${type}`} min="0" max="800" step="5" bind:value={config.progressBar.x} on:input={renderClientCanvas} />
+                    <input type="range" use:rangeFill={config.progressBar.x} id={`pb_x_${type}`} min="0" max="800" step="5" bind:value={config.progressBar.x} on:input={renderClientCanvas} />
                   </div>
                   <div class="form-group">
                     <label for={`pb_y_${type}`}>Position Y ({config.progressBar.y}px)</label>
-                    <input type="range" id={`pb_y_${type}`} min="0" max="380" step="5" bind:value={config.progressBar.y} on:input={renderClientCanvas} />
+                    <input type="range" use:rangeFill={config.progressBar.y} id={`pb_y_${type}`} min="0" max="380" step="5" bind:value={config.progressBar.y} on:input={renderClientCanvas} />
                   </div>
                 </div>
 
                 <div class="grid-2">
                   <div class="form-group">
                     <label for={`pb_w_${type}`}>Largeur ({config.progressBar.width}px)</label>
-                    <input type="range" id={`pb_w_${type}`} min="100" max="860" step="10" bind:value={config.progressBar.width} on:input={renderClientCanvas} />
+                    <input type="range" use:rangeFill={config.progressBar.width} id={`pb_w_${type}`} min="100" max="860" step="10" bind:value={config.progressBar.width} on:input={renderClientCanvas} />
                   </div>
                   <div class="form-group">
                     <label for={`pb_h_${type}`}>Épaisseur ({config.progressBar.height}px)</label>
-                    <input type="range" id={`pb_h_${type}`} min="10" max="60" step="2" bind:value={config.progressBar.height} on:input={renderClientCanvas} />
+                    <input type="range" use:rangeFill={config.progressBar.height} id={`pb_h_${type}`} min="10" max="60" step="2" bind:value={config.progressBar.height} on:input={renderClientCanvas} />
                   </div>
                 </div>
 
@@ -1175,7 +1139,7 @@
                     <div class="form-group">
                       <label for={`t_size_${type}`}>Taille ({cur.fontSize || 24}px)</label>
                       <input 
-                        type="range" 
+                        type="range" use:rangeFill={cur.fontSize} 
                         id={`t_size_${type}`} 
                         min="12" 
                         max="72" 
@@ -1209,7 +1173,7 @@
                     <div class="form-group">
                       <label for={`t_y_${type}`}>Position Verticale Y ({cur.y || 250}px)</label>
                       <input 
-                        type="range" 
+                        type="range" use:rangeFill={cur.y} 
                         id={`t_y_${type}`} 
                         min="30" 
                         max="390" 
@@ -1225,10 +1189,21 @@
           {/if}
         </div>
       </div>
-    {/if}
-  {/if}
-</div>
 
+      <footer class="studio-footer">
+        <button type="button" class="btn btn-ghost" on:click={resetToDefault}><RotateCcw size={14} /> Réinitialiser</button>
+        <button type="button" class="btn btn-ghost" on:click={downloadCanvas}><Download size={14} /> Télécharger</button>
+        <span class="footer-space"></span>
+        <button type="button" class="btn btn-secondary" on:click={openTestModal}><Send size={14} /> Tester sur Discord</button>
+        <button type="button" class="btn btn-primary" on:click={handleSave} disabled={isSaving}>
+          <Save size={14} /> {isSaving ? 'Enregistrement...' : 'Enregistrer'}
+        </button>
+      </footer>
+    </div>
+  </div>
+{/if}
+
+<div use:portal>
 <!-- Test Send Modal -->
 <Modal bind:open={showTestModal} title="Tester l'envoi de la carte sur Discord">
   <div style="padding: 0.5rem 0;">
@@ -1256,158 +1231,88 @@
     </button>
   </svelte:fragment>
 </Modal>
+</div>
 
 <style>
-  .card-editor-wrapper {
-    margin-top: 1rem;
-    width: 100%;
-  }
-
-  /* 1. Flat Callout Hero (When Inactive) */
-  .flat-callout-hero {
-    background: rgba(239, 73, 11, 0.05);
-    border: 1px dashed rgba(239, 73, 11, 0.3);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
+  .card-entry {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
     flex-wrap: wrap;
-    transition: all 0.2s ease;
-  }
-
-  .flat-callout-hero:hover {
-    border-color: var(--primary);
-    background: rgba(239, 73, 11, 0.08);
-  }
-
-  .hero-left {
-    display: flex;
-    align-items: center;
     gap: 0.85rem;
-  }
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }  .entry-text { flex: 1 1 220px; min-width: 0; }
+  .entry-title { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }  .entry-state { min-width: 90px; justify-content: center; border: 1px solid var(--border); }
+  .entry-button { min-width: 120px; }
 
-  .hero-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(239, 73, 11, 0.15);
-    color: var(--primary);
+  .studio-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+    padding: 1.5rem;
+    background: rgba(0, 0, 0, 0.75);
   }
-
-  .hero-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #ffffff;
-    display: block;
-  }
-
-  .hero-sub {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    margin: 0.15rem 0 0 0;
-  }
-
-  /* 2. Top Bar (When Active) */
-  .studio-topbar {
+  .studio {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 1rem;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    margin-bottom: 0.85rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    width: min(1120px, 100%);
+    height: min(760px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
   }
-
-  .topbar-left {
+  .studio-header,
+  .studio-footer {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
   }
+  .studio-header { border-bottom: 1px solid var(--border); }
+  .studio-footer { border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .footer-space { flex: 1; }
+  .studio-heading { flex: 1; min-width: 0; }
+  .studio-heading h3 { margin: 0; font-size: 1.05rem; }  .studio-enabled :global(.toggle-row) { padding: 0.4rem 0.75rem; }
 
-  .badge-active {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: rgba(16, 185, 129, 0.15);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    color: #10b981;
-    text-transform: uppercase;
-  }
-
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  /* 3. Side-by-Side Studio Layout */
-  .studio-split-layout {
+  .studio-body {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(340px, 1fr) minmax(320px, 1fr);
-    gap: 1.25rem;
-    align-items: start;
-    margin-top: 0.75rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
-
-  @media (max-width: 1024px) {
-    .studio-split-layout {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Left Column: Sticky Preview */
+  .studio-left-column,
+  .studio-right-column { overflow-y: auto; padding: 1.25rem; min-width: 0; }
   .studio-left-column {
     display: flex;
     flex-direction: column;
+    gap: 0.85rem;
+    background: var(--canvas);
+    border-right: 1px solid var(--border);
   }
-
-  .sticky-preview-box {
-    position: sticky;
-    top: 85px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .preview-badge-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-  }
-
-  .preview-tag {
+  .column-title {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    color: var(--primary);
-    font-weight: 700;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
   }
 
-  .btn-reset {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .btn-reset:hover {
-    color: var(--text-primary);
+  @media (max-width: 900px) {
+    .studio-overlay { padding: 0; }
+    .studio { height: 100%; border-radius: 0; border: none; }
+    .studio-body { display: block; overflow-y: auto; }
+    .studio-left-column,
+    .studio-right-column { overflow: visible; }
+    .studio-left-column { border-right: none; border-bottom: 1px solid var(--border); }
+    .studio-enabled :global(.toggle-label) { display: none; }
   }
 
   .canvas-box {
@@ -1470,55 +1375,37 @@
     margin-top: 2px;
   }
 
-  .preview-action-row {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  /* Right Column: Flat Tab Controls */
-  .studio-right-column {
-    background: rgba(0, 0, 0, 0.15);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 1rem;
-  }
-
+  /* One row of equal tabs */
   .flat-tab-nav {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 4px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.75rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
+    padding: 4px;
+    margin-bottom: 1.25rem;
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
   }
-
   .flat-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 0.3rem;
     background: transparent;
     border: 1px solid transparent;
-    color: var(--text-secondary);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.35rem 0.65rem;
     border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
   }
-
-  .flat-nav-btn:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .flat-nav-btn.active {
-    background: var(--primary-subtle);
-    border-color: var(--primary);
-    color: var(--primary);
-    font-weight: 700;
-  }
+  .flat-nav-btn:hover { color: var(--text-primary); }
+  .flat-nav-btn.active { background: var(--surface); border-color: var(--primary); color: var(--primary); }
 
   .tab-pane {
     display: flex;
@@ -1686,9 +1573,9 @@
   }
 
   .var-chip-btn {
-    background: rgba(239, 73, 11, 0.1);
-    border: 1px solid rgba(239, 73, 11, 0.3);
-    color: #ff7f4d;
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    color: var(--primary-hover);
     padding: 2px 6px;
     border-radius: 4px;
     font-size: 0.7rem;
@@ -1701,4 +1588,17 @@
     background: var(--primary);
     color: #ffffff;
   }
+
+  /* Flat: no frame inside a section */
+  .card-entry { margin: 0; padding: 0.65rem 0; background: none; border: none; border-radius: 0; }
+  .entry-state { min-width: 0; padding: 0; background: none; border: none; color: var(--text-muted); }
+  .entry-state.badge-success { color: var(--success); }
+  .studio-enabled :global(.toggle-row) { padding: 0; }
+  .delivery-options-box { padding: 0; background: none; border: none; }
+  .delivery-hint, .tab-intro { display: none; }
+  .canvas-box { border: none; box-shadow: none; background: none; }
+  .flat-tab-nav { gap: 1.25rem; grid-auto-columns: max-content; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .flat-nav-btn { flex-direction: row; min-height: 0; padding: 0 0 0.6rem; border: none; border-bottom: 2px solid transparent; border-radius: 0; font-size: 0.82rem; }
+  .flat-nav-btn :global(svg) { display: none; }
+  .flat-nav-btn.active { background: none; border-bottom-color: var(--primary); }
 </style>

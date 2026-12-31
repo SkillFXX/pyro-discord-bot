@@ -194,7 +194,7 @@ class MusicService {
             { name: '👤 Demandé par', value: requesterTag, inline: true },
             { name: '🔊 Volume', value: `${player.volume}%`, inline: true }
           )
-          .setColor('#FF6B35')
+          .setColor(embeds.primaryColor())
           .setFooter({ text: 'Pyro Music Player • Utilisez les boutons pour contrôler la lecture' });
 
         if (track.info.artworkUrl) {
@@ -268,7 +268,7 @@ class MusicService {
                     `Lecture automatique de l'équivalent trouvé sur **SoundCloud** :\n` +
                     `🎵 **[${fallbackTrack.info.title}](${fallbackTrack.info.uri})**`
                   )
-                  .setColor('#FF7700')
+                  .setColor(embeds.primaryColor())
                   .setFooter({ text: '💡 Conseil : Choisissez SoundCloud par défaut dans le Dashboard pour éviter ce délai.' });
                 await textChannel.send({ embeds: [embed] }).catch(() => {});
               }

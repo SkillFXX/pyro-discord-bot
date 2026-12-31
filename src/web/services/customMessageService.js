@@ -53,7 +53,7 @@ function buildDiscordPayload(record) {
     try {
       embed.setColor(color);
     } catch {
-      embed.setColor('#FF6B35');
+      embed.setColor(defaultColor);
     }
 
     // Title & URL

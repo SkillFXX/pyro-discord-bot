@@ -1,4 +1,5 @@
 <script>
+  import SectionTabs from '../components/SectionTabs.svelte';
   import SaveBar from '../components/SaveBar.svelte';
   import { Scroll, Bot, Activity, CheckSquare, Square, Save, Hash, AlertTriangle } from '@lucide/svelte';
   import Card from '../components/Card.svelte';
@@ -47,7 +48,7 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><Scroll size={24} class="title-icon" /> Configuration des Logs & Audit</h2>
+      <h2><Scroll size={24} class="title-icon" /> Discord Logs</h2>
       <p class="section-desc">
         Choisissez le salon de destination et activez les événements à consigner en direct sur votre serveur Discord.
       </p>
@@ -64,6 +65,8 @@
     </div>
   </div>
 
+  <SectionTabs sections={[{ label: 'Actions du bot', ids: ['logs-bot'] }, { label: 'Activité Discord', ids: ['logs-discord'] }]} />
+
   <form bind:this={logsForm} on:submit|preventDefault={handleSave}>
     <!-- Channel selector -->
     <Card id="logs-channel" icon={Hash} title="Salon des Logs" subtitle="Emplacement où seront postés les embeds de journalisation">
@@ -79,7 +82,6 @@
     </Card>
 
     <!-- Bot Events -->
-    <div style="margin-top: 1.5rem;">
       <Card id="logs-bot" icon={Bot} title="Événements & Actions du Bot Pyro" subtitle="Sanctions, avertissements, automod, tickets et rôles gérés par Pyro">
         <div class="grid-2">
           {#each botLogs as item}
@@ -92,10 +94,8 @@
           {/each}
         </div>
       </Card>
-    </div>
 
     <!-- Discord Events -->
-    <div style="margin-top: 1.5rem;">
       <Card id="logs-discord" icon={Activity} title="Activité & Événements Discord" subtitle="Modifications de salons, rôles, expulsions, messages supprimés, bans">
         <div class="grid-2">
           {#each discordLogs as item}
@@ -108,7 +108,6 @@
           {/each}
         </div>
       </Card>
-    </div>
 
     <SaveBar {saving} label="Enregistrer les Logs" />
   </form>

@@ -43,17 +43,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.85rem 1rem;
-    background-color: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    padding: 0.65rem 0;
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  .toggle-row:hover:not(.disabled) {
-    background-color: var(--surface-active);
-    border-color: var(--border-strong);
   }
   .toggle-row.disabled {
     opacity: 0.5;

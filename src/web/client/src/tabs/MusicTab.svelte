@@ -1,4 +1,6 @@
 <script>
+  import { rangeFill } from '../actions/rangeFill.js';
+  import SectionTabs from '../components/SectionTabs.svelte';
   import SaveBar from '../components/SaveBar.svelte';
   import { onMount } from 'svelte';
   import { dashboardData, saveConfig, testLavalinkNode, fetchMusicStatus } from '../stores/data';
@@ -16,7 +18,7 @@
     RefreshCw, 
     Save, 
     Sliders, 
-    Info, 
+    
     Plus, 
     X,
     ExternalLink
@@ -168,12 +170,14 @@
   <!-- Page Title -->
   <div class="page-title-row">
     <div>
-      <h2><Music size={24} class="title-icon" /> Lecteur de Musique</h2>
+      <h2><Music size={24} class="title-icon" /> Musique</h2>
       <p class="section-desc">
         Configurez votre serveur audio Lavalink, les réglages de lecture et les salons vocaux autorisés.
       </p>
     </div>
   </div>
+
+  <SectionTabs sections={[{ label: 'Lecture', ids: ['music-settings'] }, { label: 'Serveur Lavalink', ids: ['music-lavalink'] }, { label: 'Permissions', ids: ['music-permissions'] }]} />
 
   <form on:submit|preventDefault={handleSave}>
     <!-- 1. General & Playback Settings -->
@@ -196,11 +200,10 @@
             <option value="ytmsearch">YouTube Music</option>
             <option value="spsearch">Spotify</option>
           </select>
-          <small style="color:var(--text-muted); font-size:0.75rem;">Utilisé lorsque l'utilisateur tape un mot clé sans coller de lien direct. SoundCloud est recommandé pour éviter les blocages YouTube.</small>
         </div>
 
         <div class="form-group">
-          <label for="music_default_volume">Volume initial par défaut ({defaultVolume}%)</label>
+          <label for="music_default_volume">Volume initial par défaut</label>
           <div style="display:flex; align-items:center; gap: 1rem;">
             <input 
               id="music_default_volume" 
@@ -211,8 +214,9 @@
               bind:value={defaultVolume} 
               disabled={!musicEnabled}
               style="flex: 1;"
+              use:rangeFill={defaultVolume}
             />
-            <span class="num-shape" style="min-width: 48px; text-align: center;">{defaultVolume}%</span>
+            <span style="min-width: 3rem; text-align: right; font-weight: 600;">{defaultVolume}%</span>
           </div>
         </div>
       </div>
@@ -302,7 +306,7 @@
           />
         </div>
 
-        <div class="form-group" style="display:flex; flex-direction:column; justify-content:center;">
+        <div class="form-group" style="display:flex; flex-direction:column; justify-content:flex-end;">
           <Toggle 
             id="music_lavalink_secure"
             label="Connexion sécurisée SSL (WSS / HTTPS)"
@@ -342,21 +346,9 @@
         {/if}
       </div>
 
-      <!-- Informational note -->
-      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
-        <div style="display:flex; align-items:center; gap: 6px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">
-          <Info size={16} style="color: var(--primary);" /> Qu'est-ce que Lavalink ?
-        </div>
-        Lavalink est un serveur autonome Java optimisé dédié à l'extraction et au streaming audio en temps réel pour Discord. Il prend en charge YouTube, SoundCloud, Spotify, Apple Music et les flux Web radio sans consommer les ressources du bot Pyro. 
-      </div>
-
-      <!-- YouTube Blocking Advice -->
-      <div style="background: rgba(255, 170, 0, 0.08); border: 1px solid rgba(255, 170, 0, 0.28); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
-        <div style="display:flex; align-items:center; gap: 6px; font-weight: 600; color: #ffaa00; margin-bottom: 4px;">
-          <AlertCircle size={16} /> Blocage YouTube sur les serveurs d'hébergement
-        </div>
-        YouTube bloque fréquemment les serveurs hébergés en datacenter (erreur <code>AllClientsFailedException: This video requires login</code>). Si vous rencontrez ce problème avec des liens YouTube sur un nœud public gratuit, passez le moteur par défaut sur <strong>SoundCloud</strong> ci-dessus ou écoutez de la musique via SoundCloud / Spotify.
-      </div>
+      <p class="help-text">
+        YouTube bloque souvent les hébergeurs : en cas d'erreur, choisissez SoundCloud comme moteur de recherche.
+      </p>
     </Card>
 
     <!-- 3. Permissions & Restrictions Card -->
@@ -367,9 +359,6 @@
           <label style="display:block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">
             Rôles avec Contrôle DJ (Skip, Stop, Pause, Volume...)
           </label>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-            Si aucun rôle n'est spécifié, tous les membres présents dans le salon vocal peuvent contrôler la musique.
-          </p>
 
           <div style="display:flex; gap: 0.5rem; margin-bottom: 0.75rem;">
             <select bind:value={selectedRoleToAdd} style="flex:1;">
@@ -386,7 +375,7 @@
           </div>
 
           <!-- Badges des rôles autorisés -->
-          <div style="display:flex; flex-wrap:wrap; gap: 6px; min-height: 38px; padding: 0.4rem; background: rgba(0,0,0,0.15); border: 1px dashed var(--border); border-radius: var(--radius-sm); align-items:center;">
+          <div style="display:flex; flex-wrap:wrap; gap: 6px; min-height: 38px; align-items:center;">
             {#if allowedRoles.length === 0}
               <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; padding: 2px 6px;">
                 Tous les membres peuvent contrôler la musique
@@ -409,9 +398,6 @@
           <label style="display:block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">
             Salons Vocaux Autorisés pour la Musique
           </label>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-            Si aucun salon n'est sélectionné, la musique peut être lancée dans tous les salons vocaux du serveur.
-          </p>
 
           <div style="display:flex; gap: 0.5rem; margin-bottom: 0.75rem;">
             <select bind:value={selectedChannelToAdd} style="flex:1;">
@@ -428,7 +414,7 @@
           </div>
 
           <!-- Badges des salons autorisés -->
-          <div style="display:flex; flex-wrap:wrap; gap: 6px; min-height: 38px; padding: 0.4rem; background: rgba(0,0,0,0.15); border: 1px dashed var(--border); border-radius: var(--radius-sm); align-items:center;">
+          <div style="display:flex; flex-wrap:wrap; gap: 6px; min-height: 38px; align-items:center;">
             {#if allowedChannels.length === 0}
               <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; padding: 2px 6px;">
                 Tous les salons vocaux sont autorisés

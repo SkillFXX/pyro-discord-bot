@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy, tick } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { Settings, Palette, Shield, Bot, Award, Ticket, Scroll, ChartNoAxesColumn, Gamepad2, MessageSquarePlus, Music, ChartBar, Gift } from '@lucide/svelte';
+  import { Settings, Palette, Shield, Bot, Award, Ticket, Scroll, ChartNoAxesColumn, Gamepad2, MessageSquarePlus, Music, Gift } from '@lucide/svelte';
   import { auth } from '../stores/auth';
   import { loadDashboardData } from '../stores/data';
   import { hasUnsaved, clearUnsaved } from '../stores/unsaved';
@@ -15,31 +15,16 @@
       id: 'general',
       label: 'Général',
       icon: Settings,
-      sections: [
-        { id: 'general-counter', label: 'Compteur de Membres' },
-        { id: 'general-voice', label: 'Salons Vocaux' },
-        { id: 'general-welcome', label: 'Bienvenue & Arrivées' },
-        { id: 'general-leave', label: 'Départs & Au revoir' },
-      ],
     },
     {
       id: 'customization',
       label: 'Personnalisation',
       icon: Palette,
-      sections: [
-        { id: 'custom-presence', label: 'Présence & Statut' },
-        { id: 'custom-embeds', label: 'Embeds & Couleurs' },
-      ],
     },
     {
       id: 'messages',
-      label: 'Messages & Formulaires',
+      label: 'Messages & Sondages',
       icon: MessageSquarePlus,
-    },
-    {
-      id: 'polls',
-      label: 'Sondages',
-      icon: ChartBar,
     },
     {
       id: 'giveaways',
@@ -50,85 +35,41 @@
       id: 'moderation',
       label: 'Modération',
       icon: Shield,
-      sections: [
-        { id: 'mod-add', label: 'Ajouter un Seuil' },
-        { id: 'mod-guide', label: 'Guide & Fonctionnement' },
-        { id: 'mod-table', label: 'Seuils Actuels' },
-      ],
     },
     {
       id: 'automod',
       label: 'Automod',
       icon: Bot,
-      sections: [
-        { id: 'automod-rules', label: 'Règles Actives' },
-      ],
     },
     {
       id: 'levels',
       label: 'Niveaux & XP',
       icon: Award,
-      sections: [
-        { id: 'levels-xp', label: 'Système XP & Niveaux' },
-        { id: 'levels-multipliers', label: "Multiplicateurs d'XP" },
-        { id: 'levels-rewards', label: 'Rôles Récompenses' },
-        { id: 'levels-autoroles', label: 'Auto-Rôles Arrivée' },
-      ],
     },
     {
       id: 'gaming',
       label: 'Gaming',
       icon: Gamepad2,
-      sections: [
-        { id: 'brawlstars-api', label: 'Clé API Brawl Stars' },
-        { id: 'brawlstars-trophies', label: 'Paliers Trophées' },
-        { id: 'brawlstars-ranked', label: 'Paliers Ranked' },
-        { id: 'brawlstars-weekly', label: 'Rôle Top Évolution' },
-      ],
     },
     {
       id: 'music',
       label: 'Musique',
       icon: Music,
-      sections: [
-        { id: 'music-settings', label: 'Paramètres Généraux' },
-        { id: 'music-lavalink', label: 'Serveur Lavalink' },
-        { id: 'music-permissions', label: 'Permissions & Salons' },
-        { id: 'music-guide', label: 'Commandes /music' },
-      ],
     },
     {
       id: 'tickets',
       label: 'Tickets',
       icon: Ticket,
-      sections: [
-        { id: 'tickets-config', label: 'Configuration Salons' },
-        { id: 'tickets-panel', label: "Panneau d'Ouverture" },
-        { id: 'tickets-embed', label: 'Embed du Ticket' },
-        { id: 'tickets-deploy', label: 'Déploiement' },
-      ],
     },
     {
       id: 'logs',
       label: 'Discord Logs',
       icon: Scroll,
-      sections: [
-        { id: 'logs-channel', label: 'Salon des Logs' },
-        { id: 'logs-bot', label: 'Actions du Bot Pyro' },
-        { id: 'logs-discord', label: 'Activité Discord' },
-      ],
     },
     {
       id: 'analytics',
       label: 'Analytics',
       icon: ChartNoAxesColumn,
-      sections: [
-        { id: 'analytics-filters', label: 'Période & Filtres' },
-        { id: 'analytics-kpis', label: 'Métriques Clés (KPI)' },
-        { id: 'analytics-timeline', label: 'Évolution Temporelle' },
-        { id: 'analytics-breakdown', label: 'Heures de Pointe & Flux' },
-        { id: 'analytics-tables', label: 'Détails & Classements' },
-      ],
     },
   ];
 
@@ -515,6 +456,7 @@
       z-index: 399;
     }
   }
+
 </style>
 
 

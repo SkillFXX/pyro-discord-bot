@@ -1,4 +1,5 @@
 <script>
+  import { primaryColor } from '../stores/theme';
   import { onMount, onDestroy } from 'svelte';
   import Chart from 'chart.js/auto';
   import {
@@ -144,8 +145,8 @@
           {
             label: 'Messages',
             data: messagesData,
-            backgroundColor: 'rgba(239, 73, 11, 0.65)',
-            borderColor: '#ef490b',
+            backgroundColor: `${$primaryColor}a6`,
+            borderColor: $primaryColor,
             borderWidth: 1,
             borderRadius: 4,
             yAxisID: 'yMessages',
@@ -187,7 +188,7 @@
             position: 'left',
             grid: chartDarkDefaults.grid,
             ticks: { color: chartDarkDefaults.color, precision: 0 },
-            title: { display: true, text: 'Messages', color: '#ef490b' },
+            title: { display: true, text: 'Messages', color: $primaryColor },
           },
           yVoice: {
             type: 'linear',
@@ -217,7 +218,7 @@
           {
             label: 'Messages',
             data: messagesData,
-            backgroundColor: 'rgba(239, 73, 11, 0.75)',
+            backgroundColor: `${$primaryColor}bf`,
             borderRadius: 3,
           },
           {
@@ -295,7 +296,7 @@
 <div class="tab-content-wrapper">
   <div class="page-title-row">
     <div>
-      <h2><ChartNoAxesColumn size={24} class="title-icon" /> Analytics & Statistiques Avancées</h2>
+      <h2><ChartNoAxesColumn size={24} class="title-icon" /> Analytics</h2>
       <p class="section-desc">
         Suivi en temps réel des messages, salons vocaux, membres actifs, trafic forum et tendances du serveur.
       </p>
@@ -796,5 +797,19 @@
   :global(#analytics-tables) {
     scroll-margin-top: calc(72px + 1.5rem);
   }
+
+  /* Every filter has the same width, the buttons close the row */
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+  }
+  .filter-group select,
+  .filter-group input { width: 100%; }
+
+  /* Six indicators: full rows of three, two or one */
+  .analytics-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  @media (max-width: 1000px) { .analytics-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .analytics-kpi-grid { grid-template-columns: 1fr; } }
 </style>
 

@@ -165,7 +165,7 @@
       </p>
     </Card>
   {:else}
-    <div class="giveaway-grid">
+    <div class="card-grid">
       {#each visible as g (g.id)}
         <article class="giveaway">
           <header>
@@ -176,20 +176,16 @@
           <dl>
             <dt>Salon</dt>
             <dd># {channelName(g.channelId)}</dd>
-            {#if g.status === 'scheduled' || g.status === 'failed'}
-              <dt>Début</dt>
-              <dd>{formatDate(g.startsAt)}</dd>
-            {/if}
+            <dt>Début</dt>
+            <dd>{formatDate(g.startsAt)}</dd>
             <dt>{g.status === 'ended' || g.status === 'cancelled' ? 'Clos le' : 'Fin'}</dt>
             <dd>{formatDate(g.endedAt || g.endsAt)}</dd>
             <dt>Gagnants</dt>
             <dd>{g.winnersCount}</dd>
-            {#if g.requiredRoleId || g.minLevel > 0}
-              <dt>Conditions</dt>
-              <dd>
-                {[g.requiredRoleId && `@${roleName(g.requiredRoleId)}`, g.minLevel > 0 && `niveau ${g.minLevel}+`].filter(Boolean).join(', ')}
-              </dd>
-            {/if}
+            <dt>Conditions</dt>
+            <dd>
+              {[g.requiredRoleId && `@${roleName(g.requiredRoleId)}`, g.minLevel > 0 && `niveau ${g.minLevel}+`].filter(Boolean).join(', ') || 'Ouvert à tous'}
+            </dd>
           </dl>
 
           {#if g.status === 'ended'}
@@ -202,35 +198,35 @@
           {/if}
 
           <footer>
-            <button type="button" class="btn btn-ghost" on:click={() => openEntries(g)} disabled={g.entries === 0}>
+            <button type="button" class="btn btn-ghost btn-sm" on:click={() => openEntries(g)} disabled={g.entries === 0}>
               <Users size={14} /> {g.entries} participant{g.entries > 1 ? 's' : ''}
             </button>
             <span class="actions">
               {#if g.status === 'active'}
-                <button type="button" class="btn btn-secondary" disabled={busyId === g.id}
+                <button type="button" class="btn btn-secondary btn-sm" disabled={busyId === g.id}
                   on:click={() => act(g, '/end', `Terminer « ${g.prize} » et tirer au sort maintenant ?`, 'Tirage effectué.')}>
                   <Flag size={14} /> Tirer
                 </button>
               {/if}
               {#if isOpen(g)}
-                <button type="button" class="btn btn-secondary icon" on:click={() => openForm(g)} title="Modifier" aria-label="Modifier">
+                <button type="button" class="btn btn-secondary btn-icon" on:click={() => openForm(g)} title="Modifier" aria-label="Modifier">
                   <Pencil size={14} />
                 </button>
-                <button type="button" class="btn btn-danger icon" disabled={busyId === g.id} title="Annuler le giveaway" aria-label="Annuler le giveaway"
+                <button type="button" class="btn btn-danger btn-icon" disabled={busyId === g.id} title="Annuler le giveaway" aria-label="Annuler le giveaway"
                   on:click={() => act(g, '/cancel', `Annuler « ${g.prize} » sans tirer de gagnant ?`, 'Giveaway annulé.')}>
                   <Ban size={14} />
                 </button>
               {:else}
                 {#if g.status === 'ended'}
-                  <button type="button" class="btn btn-secondary" disabled={busyId === g.id}
+                  <button type="button" class="btn btn-secondary btn-sm" disabled={busyId === g.id}
                     on:click={() => act(g, '/reroll', `Refaire le tirage de « ${g.prize} » parmi les participants qui n'ont pas gagné ?`, 'Nouveau tirage effectué.')}>
                     <RefreshCw size={14} /> Retirer au sort
                   </button>
                 {/if}
-                <button type="button" class="btn btn-secondary icon" on:click={() => openForm(g, { copy: true })} title="Dupliquer" aria-label="Dupliquer">
+                <button type="button" class="btn btn-secondary btn-icon" on:click={() => openForm(g, { copy: true })} title="Dupliquer" aria-label="Dupliquer">
                   <Copy size={14} />
                 </button>
-                <button type="button" class="btn btn-danger icon" disabled={busyId === g.id} title="Supprimer de l'historique" aria-label="Supprimer"
+                <button type="button" class="btn btn-danger btn-icon" disabled={busyId === g.id} title="Supprimer de l'historique" aria-label="Supprimer"
                   on:click={() => act(g, '', `Supprimer définitivement « ${g.prize} » et ses participations ?`, 'Giveaway supprimé.', 'DELETE')}>
                   <Trash2 size={14} />
                 </button>
@@ -285,7 +281,7 @@
         <input id="gw_end" type="datetime-local" bind:value={form.endsAt} required />
         <div class="quick">
           {#each DURATIONS as d}
-            <button type="button" class="btn btn-secondary" on:click={() => setDuration(d.hours)}>{d.label}</button>
+            <button type="button" class="btn btn-secondary btn-sm" on:click={() => setDuration(d.hours)}>{d.label}</button>
           {/each}
         </div>
       </div>
@@ -330,13 +326,6 @@
     color: var(--text-muted);
   }
 
-  .giveaway-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-    gap: 1rem;
-    align-items: start;
-  }
-
   .giveaway {
     display: flex;
     flex-direction: column;
@@ -356,6 +345,12 @@
 
   .giveaway h3 {
     font-size: 1.05rem;
+    line-height: 1.35;
+    min-height: 2.7em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     overflow-wrap: anywhere;
   }
 
@@ -386,6 +381,7 @@
   }
 
   .giveaway footer {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -398,11 +394,6 @@
     display: flex;
     gap: 0.4rem;
     margin-left: auto;
-  }
-
-  .giveaway .btn {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.8rem;
   }
 
   .check {
@@ -422,11 +413,6 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.5rem;
-  }
-
-  .quick .btn {
-    padding: 0.25rem 0.65rem;
-    font-size: 0.78rem;
   }
 
   .form-actions {

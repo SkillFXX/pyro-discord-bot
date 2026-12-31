@@ -1,4 +1,5 @@
 <script>
+  import SectionTabs from '../components/SectionTabs.svelte';
   import { 
     Gamepad2, 
     Key, 
@@ -257,13 +258,10 @@
 
 <div class="tab-container">
   <!-- Tab Header -->
-  <div class="tab-header">
-    <div class="title-with-icon">
-      <Gamepad2 size={28} class="header-icon" />
-      <div>
-        <h2>Module Gaming & Brawl Stars</h2>
-        <p class="subtitle">Liez les profils de jeu de vos membres, affichez leurs stats et attribuez automatiquement des rôles selon leurs trophées et leur rang.</p>
-      </div>
+  <div class="page-title-row">
+    <div>
+      <h2><Gamepad2 size={24} class="title-icon" /> Gaming</h2>
+      <p class="section-desc">Liez les profils de jeu de vos membres, affichez leurs stats et attribuez automatiquement des rôles selon leurs trophées et leur rang.</p>
     </div>
 
     <button
@@ -277,12 +275,12 @@
     </button>
   </div>
 
+  <SectionTabs sections={[{ label: 'Clé API', ids: ['gaming-api'] }, { label: 'Trophées', ids: ['gaming-trophies'] }, { label: 'Ranked', ids: ['gaming-ranked'] }, { label: 'Évolution', ids: ['gaming-weekly'] }]} />
+
   <!-- 1. API Key Section -->
-  <div id="brawlstars-api" class="section-anchor"></div>
-  <Card title="Clé d'API Brawl Stars" icon={Key}>
+  <Card id="gaming-api" title="Clé d'API Brawl Stars" icon={Key}>
     <p class="card-description">
-      Pour récupérer les statistiques officielles et générer les profils des joueurs, une clé d'API Supercell est requise.
-      Obtenez votre clé gratuitement sur le
+      Clé gratuite à créer sur le
       <a href="https://developer.brawlstars.com/" target="_blank" rel="noopener noreferrer" class="link-external">
         Portail Développeur Brawl Stars <ExternalLink size={13} style="vertical-align: middle;" />
       </a>.
@@ -340,11 +338,7 @@
   </Card>
 
   <!-- 2. Trophy Roles Section -->
-  <div id="brawlstars-trophies" class="section-anchor"></div>
-  <Card title="Rôles par Palier de Trophées" icon={Trophy}>
-    <p class="card-description">
-      Attribuez automatiquement un rôle Discord dès qu'un membre lié atteint un certain total de trophées Brawl Stars.
-    </p>
+  <Card id="gaming-trophies" title="Rôles par Palier de Trophées" icon={Trophy}>
 
     <!-- Add Form -->
     <form class="reward-form-container" on:submit|preventDefault={handleAddTrophyReward}>
@@ -440,11 +434,7 @@
   </Card>
 
   <!-- 3. Ranked Roles Section -->
-  <div id="brawlstars-ranked" class="section-anchor"></div>
-  <Card title="Rôles par Rang en Ranked" icon={Crown}>
-    <p class="card-description">
-      Attribuez un rôle selon le meilleur rang atteint en mode Classé (Ranked).
-    </p>
+  <Card id="gaming-ranked" title="Rôles par Rang en Ranked" icon={Crown}>
 
     <!-- Add Form -->
     <form class="reward-form-container" on:submit|preventDefault={handleAddRankedReward}>
@@ -536,10 +526,9 @@
   </Card>
 
   <!-- 4. Weekly Growth Role Section -->
-  <div id="brawlstars-weekly" class="section-anchor"></div>
-  <Card title="Rôle d'Évolution Hebdomadaire (Meilleure Progression Trophées)" icon={TrendingUp}>
+  <Card id="gaming-weekly" title="Rôle d'Évolution Hebdomadaire (Meilleure Progression Trophées)" icon={TrendingUp}>
     <p class="card-description">
-      Configurez un rôle exclusif attribué automatiquement au joueur ayant réalisé la plus forte progression en trophées de la semaine écoulée (du lundi au dimanche soir). Le vainqueur conserve ce rôle avec fierté durant toute la semaine suivante !
+      Rôle donné chaque dimanche soir au membre qui a gagné le plus de trophées dans la semaine.
     </p>
 
     <form on:submit|preventDefault={handleSaveWeeklyRoles}>
@@ -555,9 +544,6 @@
               <option value={r.id}>@{r.name}</option>
             {/each}
           </select>
-          <small class="form-help">
-            Attribué chaque dimanche soir à 23h59 au n°1 de la semaine écoulée, et conservé durant toute la semaine suivante.
-          </small>
         </div>
       </div>
 
@@ -675,27 +661,7 @@
     gap: 1.75rem;
   }
 
-  .section-anchor {
-    position: relative;
-    top: -20px;
-    height: 0;
-  }
 
-  .tab-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.5rem;
-  }
-
-  .title-with-icon {
-    flex: 1 1 320px;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
 
   :global(.header-icon) {
     color: var(--primary, #FF6B35);
@@ -708,12 +674,6 @@
     margin: 0 0 0.25rem 0;
   }
 
-  .subtitle {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    margin: 0;
-    max-width: 680px;
-  }
 
   .card-description {
     font-size: 0.88rem;
@@ -908,11 +868,13 @@
   }
 
   .btn-icon {
+    width: 32px;
+    height: 32px;
     background: var(--surface-2, rgba(255, 255, 255, 0.04));
     border: 1px solid var(--border);
     border-radius: 4px;
     color: var(--text-secondary);
-    padding: 0.35rem 0.5rem;
+    padding: 0;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -956,4 +918,14 @@
       margin-top: 0;
     }
   }
+
+  /* Same rhythm as the other pages: the cards already carry their own margin */
+  .tab-container { gap: 0; }
+  .tab-container .page-title-row h2 { margin: 0 0 0.25rem; }
+  .api-key-form > :global(*:first-child) { flex: 1 1 100%; }
+  .api-actions { margin-top: 0; }
+
+  /* Flat: no frame inside a section */
+  .reward-form-container { padding: 0; background: none; border: none; }
+  .role-badge, .badge-replace, .badge-keep { padding: 0; background: none; border: none; }
 </style>

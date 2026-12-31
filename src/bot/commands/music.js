@@ -2,6 +2,7 @@ const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, Butt
 const musicService = require('../../services/musicService');
 const { formatMs, createProgressBar } = require('../../services/musicService');
 const { ConfigHelper } = require('../../database');
+const { primaryColor } = require('../utils/embeds');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -291,7 +292,7 @@ module.exports = {
                   { name: '👤 Demandé par', value: `<@${interaction.user.id}>`, inline: true },
                   { name: '🔊 Salon', value: `<#${voiceChannel.id}>`, inline: true }
                 )
-                .setColor('#FF6B35')
+                .setColor(primaryColor())
                 .setThumbnail(res.tracks[0]?.info?.artworkUrl || null),
             ],
           });
@@ -313,7 +314,7 @@ module.exports = {
                   { name: '👤 Demandé par', value: `<@${interaction.user.id}>`, inline: true },
                   { name: '🔊 Salon Vocal', value: `<#${voiceChannel.id}>`, inline: true }
                 )
-                .setColor('#FF6B35')
+                .setColor(primaryColor())
                 .setThumbnail(track.info.artworkUrl || null),
             ],
           });
@@ -328,7 +329,7 @@ module.exports = {
                   { name: '⏳ Durée', value: track.info.isStream ? '🔴 En direct' : `\`${formatMs(track.info.duration || track.info.length)}\``, inline: true },
                   { name: '👤 Demandé par', value: `<@${interaction.user.id}>`, inline: true }
                 )
-                .setColor('#FF6B35')
+                .setColor(primaryColor())
                 .setThumbnail(track.info.artworkUrl || null),
             ],
           });
@@ -356,7 +357,7 @@ module.exports = {
       if (queueLength === 0) {
         await player.stopPlaying();
         return interaction.reply({
-          embeds: [new EmbedBuilder().setDescription('⏭️ Morceau passé. **Fin de la file d\'attente.**').setColor('#FF6B35')],
+          embeds: [new EmbedBuilder().setDescription('⏭️ Morceau passé. **Fin de la file d\'attente.**').setColor(primaryColor())],
         });
       }
 
@@ -364,7 +365,7 @@ module.exports = {
         const count = Math.min(skipAmount, queueLength);
         await player.skip(count - 1, false);
         return interaction.reply({
-          embeds: [new EmbedBuilder().setDescription(`⏭️ **${count}** morceaux ont été passés avec succès.`).setColor('#FF6B35')],
+          embeds: [new EmbedBuilder().setDescription(`⏭️ **${count}** morceaux ont été passés avec succès.`).setColor(primaryColor())],
         });
       } else {
         const skippedTrack = player.queue.current;
@@ -373,7 +374,7 @@ module.exports = {
           embeds: [
             new EmbedBuilder()
               .setDescription(`⏭️ Morceau passé : **${skippedTrack ? skippedTrack.info.title : 'Titre actuel'}**`)
-              .setColor('#FF6B35'),
+              .setColor(primaryColor()),
           ],
         });
       }
@@ -391,7 +392,7 @@ module.exports = {
       }
       await player.pause();
       return interaction.reply({
-        embeds: [new EmbedBuilder().setDescription('⏸️ **Lecture mise en pause.**').setColor('#FF6B35')],
+        embeds: [new EmbedBuilder().setDescription('⏸️ **Lecture mise en pause.**').setColor(primaryColor())],
       });
     }
 
@@ -407,7 +408,7 @@ module.exports = {
       }
       await player.resume();
       return interaction.reply({
-        embeds: [new EmbedBuilder().setDescription('▶️ **Lecture reprise.**').setColor('#FF6B35')],
+        embeds: [new EmbedBuilder().setDescription('▶️ **Lecture reprise.**').setColor(primaryColor())],
       });
     }
 
@@ -435,7 +436,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setDescription(`🔊 Volume de lecture ajusté à **${volume}%**.`)
-            .setColor('#FF6B35'),
+            .setColor(primaryColor()),
         ],
       });
     }
@@ -455,7 +456,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setDescription(`🔀 **File d'attente mélangée avec succès !** (${player.queue.tracks.length} morceaux)`)
-            .setColor('#FF6B35'),
+            .setColor(primaryColor()),
         ],
       });
     }
@@ -477,7 +478,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setDescription(`🔁 Mode de répétition réglé sur : **${labels[mode] || mode}**`)
-            .setColor('#FF6B35'),
+            .setColor(primaryColor()),
         ],
       });
     }
@@ -503,7 +504,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setDescription(`🗑️ Morceau retiré de la file : **${removed.info.title}**`)
-            .setColor('#FF6B35'),
+            .setColor(primaryColor()),
         ],
       });
     }
@@ -518,7 +519,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setDescription(`🧹 **File d'attente vidée (${count} morceaux retirés).** Le morceau en cours continue de jouer.`)
-            .setColor('#FF6B35'),
+            .setColor(primaryColor()),
         ],
       });
     }
@@ -548,7 +549,7 @@ module.exports = {
           { name: '🔊 Volume', value: `\`${player.volume}%\``, inline: true },
           { name: '🔁 Répétition', value: `\`${loopLabel}\``, inline: true }
         )
-        .setColor('#FF6B35');
+        .setColor(primaryColor());
 
       if (current.info.artworkUrl) {
         embed.setThumbnail(current.info.artworkUrl);
@@ -611,7 +612,7 @@ module.exports = {
         .setTitle(`📑 File d'attente • ${guild.name}`)
         .setDescription(description)
         .setFooter({ text: `Page ${page}/${totalPages} • ${tracks.length} morceau(x) en attente • Durée totale : ${formatMs(totalQueueDuration)}` })
-        .setColor('#FF6B35');
+        .setColor(primaryColor());
 
       return interaction.reply({ embeds: [embed] });
     }

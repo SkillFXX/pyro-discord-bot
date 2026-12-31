@@ -4,6 +4,7 @@
   import { dashboardData } from './stores/data';
   import { preloader, bootstrapApplication } from './stores/preloader';
   import { hasUnsaved } from './stores/unsaved';
+  import { applyTheme } from './stores/theme';
 
   import Toast from './components/Toast.svelte';
   import Header from './components/Header.svelte';
@@ -23,12 +24,12 @@
   import LogsTab from './tabs/LogsTab.svelte';
   import AnalyticsTab from './tabs/AnalyticsTab.svelte';
   import MusicTab from './tabs/MusicTab.svelte';
-  import PollsTab from './tabs/PollsTab.svelte';
   import GiveawaysTab from './tabs/GiveawaysTab.svelte';
 
-  const TABS = ['general', 'customization', 'messages', 'polls', 'giveaways', 'moderation', 'automod', 'levels', 'gaming', 'music', 'tickets', 'logs', 'analytics'];
+  const TABS = ['general', 'customization', 'messages', 'giveaways', 'moderation', 'automod', 'levels', 'gaming', 'music', 'tickets', 'logs', 'analytics'];
   const tabFromHash = () => {
-    const id = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    let id = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    if (id === 'polls') id = 'messages'; // former tab, merged with messages
     return TABS.includes(id) ? id : null;
   };
 
@@ -57,6 +58,9 @@
     }
   }
 
+  // Follows the colour saved in "Personnalisation"
+  $: applyTheme($dashboardData.config?.embed_color);
+
   // Keeps the tab in the URL, so that a reload or a shared link comes back to it
   $: if (typeof window !== 'undefined' && !isLeaderboard && $auth.authenticated) {
     window.history.replaceState(window.history.state, '', `${window.location.pathname}#${currentTab}`);
@@ -70,6 +74,11 @@
     updateRoute();
     window.addEventListener('popstate', updateRoute);
     bootstrapApplication();
+    // Also themes the pages shown before the dashboard data is loaded (login)
+    fetch('/api/public/leaderboard?limit=1')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => applyTheme($dashboardData.config?.embed_color || json?.themeColor))
+      .catch(() => {});
     return () => window.removeEventListener('popstate', updateRoute);
   });
 </script>
@@ -101,8 +110,6 @@
           <CustomizationTab />
         {:else if currentTab === 'messages' && $auth.permissions?.isAdmin}
           <MessagesTab />
-        {:else if currentTab === 'polls' && $auth.permissions?.isAdmin}
-          <PollsTab />
         {:else if currentTab === 'giveaways' && $auth.permissions?.isAdmin}
           <GiveawaysTab />
         {:else if currentTab === 'moderation' && $auth.permissions?.isAdmin}

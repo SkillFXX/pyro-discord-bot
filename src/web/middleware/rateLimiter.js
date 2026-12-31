@@ -49,6 +49,12 @@ const loginLimiter = rateLimit({
 const apiLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
   max: 300, // 300 requests per minute
+  // The limiter is mounted on the app and again on each router: count a request only once
+  skip: (req) => {
+    if (req.apiLimiterCounted) return true;
+    req.apiLimiterCounted = true;
+    return false;
+  },
   standardHeaders: true,
   legacyHeaders: false,
   message: 'Trop de requêtes depuis cette adresse IP. Veuillez patienter un instant.'
