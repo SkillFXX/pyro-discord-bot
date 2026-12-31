@@ -809,6 +809,43 @@ const MemberInvite = sequelize.define('MemberInvite', {
   ],
 });
 
+// 22. Giveaway: scheduled draws, posted with a join button
+const Giveaway = sequelize.define('Giveaway', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  guildId: { type: DataTypes.STRING, allowNull: false },
+  channelId: { type: DataTypes.STRING, allowNull: false },
+  messageId: { type: DataTypes.STRING, allowNull: true },
+  hostId: { type: DataTypes.STRING, allowNull: true },
+  prize: { type: DataTypes.STRING(200), allowNull: false },
+  description: { type: DataTypes.TEXT, defaultValue: '' },
+  winnersCount: { type: DataTypes.INTEGER, defaultValue: 1 },
+  requiredRoleId: { type: DataTypes.STRING, allowNull: true },
+  minLevel: { type: DataTypes.INTEGER, defaultValue: 0 },
+  startsAt: { type: DataTypes.DATE, allowNull: false },
+  endsAt: { type: DataTypes.DATE, allowNull: false },
+  endedAt: { type: DataTypes.DATE, allowNull: true },
+  status: { type: DataTypes.STRING, allowNull: false, defaultValue: 'scheduled' }, // 'scheduled' | 'active' | 'ended' | 'cancelled' | 'failed'
+  winners: { type: DataTypes.JSON, defaultValue: [] }, // user IDs of the last draw
+  pastWinners: { type: DataTypes.JSON, defaultValue: [] }, // excluded from rerolls
+  rerolls: { type: DataTypes.INTEGER, defaultValue: 0 },
+  announced: { type: DataTypes.BOOLEAN, defaultValue: false }, // false while a result still has to be posted
+  attempts: { type: DataTypes.INTEGER, defaultValue: 0 },
+  lastError: { type: DataTypes.TEXT, allowNull: true },
+}, {
+  indexes: [{ fields: ['status'] }],
+});
+
+// 23. GiveawayEntry: one row per participant
+const GiveawayEntry = sequelize.define('GiveawayEntry', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  giveawayId: { type: DataTypes.INTEGER, allowNull: false },
+  userId: { type: DataTypes.STRING, allowNull: false },
+}, {
+  // Not a unique index: with sync({ alter: true }), SQLite would make each column unique on its own.
+  // giveawayService serializes the changes, which keeps one row per participant.
+  indexes: [{ fields: ['giveawayId', 'userId'] }],
+});
+
 // In-memory cache for fast and synchronous access
 const configMemoryCache = new Map();
 
@@ -1007,6 +1044,7 @@ const LOG_CONFIG_KEYS = [
   { key: 'log_bot_voice_create', label: 'Salons Vocaux Temporaires', description: 'Création et suppression des salons Join-to-Create', category: 'bot', default: true },
   { key: 'log_bot_xp', label: 'XP & Niveaux', description: 'Passage de niveau (Level Up), rôles récompenses et commandes /adminxp', category: 'bot', default: true },
   { key: 'log_bot_automod', label: 'Automodération', description: 'Infractions détectées par l\'automod (spam, doublons, mots interdits, regex)', category: 'bot', default: true },
+  { key: 'log_bot_giveaway', label: 'Giveaways', description: 'Lancement, tirage au sort et annulation des giveaways', category: 'bot', default: true },
   { key: 'log_bot_boot', label: 'Démarrage & Boot du Bot', description: 'Notification au démarrage et redémarrage de Pyro (ping, stats système)', category: 'bot', default: true },
 
   // Discord Logs
@@ -1087,6 +1125,8 @@ module.exports = {
   FormSubmission,
   UserInvite,
   MemberInvite,
+  Giveaway,
+  GiveawayEntry,
   ConfigHelper,
   LOG_CONFIG_KEYS,
 };

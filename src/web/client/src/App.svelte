@@ -24,8 +24,9 @@
   import AnalyticsTab from './tabs/AnalyticsTab.svelte';
   import MusicTab from './tabs/MusicTab.svelte';
   import PollsTab from './tabs/PollsTab.svelte';
+  import GiveawaysTab from './tabs/GiveawaysTab.svelte';
 
-  const TABS = ['general', 'customization', 'messages', 'polls', 'moderation', 'automod', 'levels', 'gaming', 'music', 'tickets', 'logs', 'analytics'];
+  const TABS = ['general', 'customization', 'messages', 'polls', 'giveaways', 'moderation', 'automod', 'levels', 'gaming', 'music', 'tickets', 'logs', 'analytics'];
   const tabFromHash = () => {
     const id = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
     return TABS.includes(id) ? id : null;
@@ -102,6 +103,8 @@
           <MessagesTab />
         {:else if currentTab === 'polls' && $auth.permissions?.isAdmin}
           <PollsTab />
+        {:else if currentTab === 'giveaways' && $auth.permissions?.isAdmin}
+          <GiveawaysTab />
         {:else if currentTab === 'moderation' && $auth.permissions?.isAdmin}
           <ModerationTab />
         {:else if currentTab === 'automod' && $auth.permissions?.isAdmin}

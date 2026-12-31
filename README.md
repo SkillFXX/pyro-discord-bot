@@ -29,6 +29,7 @@ Il centralise tous les besoins d'un serveur communautaire ou professionnel : mod
 - 🛡️ **Modération & Sanctions Automatiques** : Avertissements (`/warn`), mutes temporaires (`/mute`), expulsions (`/kick`), bannissements (`/ban`) et escalade automatique configurable (ex: 3 warns = timeout, 5 = ban).
 - 🤖 **Automodération Intelligente** : Détection anti-spam fréquentiel, doublons, blacklist/whitelist de mots et motifs Regex en temps réel sur les salons textuels et forums.
 - 📋 **Logs & Audit Granulaire** : Routeur de logs permettant d'activer/désactiver sélectivement le traçage des événements Discord (rôles, salons, invitations, départs/arrivées, vocaux, messages édités/supprimés) et des actions du bot (tickets, sanctions, vocaux, boot).
+- 🎉 **Giveaways** : Lancement ou publication programmée depuis le dashboard ou `/giveaway`, participation par bouton, conditions de rôle ou de niveau, tirage automatique (rattrapé après un redémarrage) et nouveau tirage.
 - ⭐ **Système d'XP & Niveaux** : Gain d'XP paramétrable avec cooldown anti-spam, multiplicateurs par salon (ex: ×2 XP) et attribution de rôles récompenses (cumul ou remplacement).
 - 🎫 **Support & Système de Tickets** : Salons de support privés créés via boutons interactifs avec gestion et modération pour l'équipe staff (`/ticketmod`).
 - 🔊 **Vocaux Temporaires (Join-to-Create)** : Création automatique d'un salon vocal privé à la connexion et suppression instantanée dès qu'il est libéré.
@@ -109,6 +110,7 @@ Accédez au tableau de bord web sur : `http://localhost:3000` *(authentification
 
 | Commande | Catégorie | Description | Permission |
 | :--- | :--- | :--- | :--- |
+| `/giveaway` | Animation | Créer, programmer, terminer, retirer au sort ou annuler un giveaway | Gérer le serveur |
 | `/niveau` | XP | Affiche votre niveau et progression en XP | Tous |
 | `/topniveau` | XP | Classement des membres les plus actifs | Tous |
 | `/adminxp` | XP | Gérer manuellement l'XP d'un membre | Administrateur |

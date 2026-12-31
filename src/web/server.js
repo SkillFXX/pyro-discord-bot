@@ -21,6 +21,7 @@ const createPublicRouter = require('./routes/public');
 const createCustomMessagesRouter = require('./routes/customMessages');
 const createCardsRouter = require('./routes/cards');
 const createPollsRouter = require('./routes/polls');
+const createGiveawaysRouter = require('./routes/giveaways');
 
 /**
  * Starts the Express web dashboard server with modular routes and security middleware.
@@ -109,6 +110,7 @@ function startWebServer(client, rawPort) {
   app.use(createCustomMessagesRouter(client));
   app.use(createCardsRouter(client));
   app.use(createPollsRouter(client));
+  app.use(createGiveawaysRouter(client));
 
   // SPA Wildcard & Fallback Handler (rate limited)
   app.get('*', apiLimiter, (req, res, next) => {

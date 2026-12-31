@@ -56,6 +56,9 @@ module.exports = {
     // Initialize Scheduled Polls Service
     require('../../services/pollSchedulerService').start(client);
 
+    // Initialize Giveaway scheduler (publications and draws, including those missed while offline)
+    require('../../services/giveawayService').start(client);
+
     // Initialize Invite Tracking Service
     const inviteService = require('../../services/inviteService');
     await inviteService.init(client);

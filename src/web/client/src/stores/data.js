@@ -827,3 +827,24 @@ export async function fetchPollStats({ pollId, from, to, userId } = {}) {
   }
   return { polls: [], selected: null };
 }
+
+// Giveaways: every endpoint answers JSON, with a readable `error` on failure
+export async function giveawayRequest(path, { method = 'GET', body, success } = {}) {
+  try {
+    const res = await fetch(`/api/giveaways${path}`, {
+      method,
+      headers: method === 'GET' ? { Accept: 'application/json' } : getHeaders(),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || 'Erreur lors du traitement du giveaway', 'error');
+      return null;
+    }
+    if (success) showToast(success);
+    return data;
+  } catch (e) {
+    showToast('Erreur réseau', 'error');
+    return null;
+  }
+}

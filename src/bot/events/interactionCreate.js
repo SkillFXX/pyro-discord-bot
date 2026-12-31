@@ -50,6 +50,10 @@ module.exports = {
         return deleteTicket(interaction, client);
       }
 
+      if (customId.startsWith('giveaway_join:')) {
+        return require('../../services/giveawayService').handleButton(interaction);
+      }
+
       if (customId.startsWith('custom_form_open_')) {
         return handleCustomFormButton(interaction);
       }

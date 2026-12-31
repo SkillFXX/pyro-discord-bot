@@ -13,6 +13,7 @@
    * ========================================================= */
 
   /* 1. Surfaçage & Fonds */
+  color-scheme: dark;             /* Sélecteurs de date et listes natifs en sombre */
   --canvas: #0c0d10;              /* Fond d'application (Canvas) */
   --surface-1: #14161b;           /* Cartes et conteneurs (Surface 1) */
   --surface-2: #1c1f26;           /* Composants interactifs (Surface 2) */
@@ -524,6 +525,8 @@ input[type="password"],
 input[type="number"],
 input[type="url"],
 input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
 select,
 textarea {
   width: 100%;

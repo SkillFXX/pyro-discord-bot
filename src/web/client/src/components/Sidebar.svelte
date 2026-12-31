@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy, tick } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { Settings, Palette, Shield, Bot, Award, Ticket, Scroll, ChartNoAxesColumn, Gamepad2, MessageSquarePlus, Music, ChartBar } from '@lucide/svelte';
+  import { Settings, Palette, Shield, Bot, Award, Ticket, Scroll, ChartNoAxesColumn, Gamepad2, MessageSquarePlus, Music, ChartBar, Gift } from '@lucide/svelte';
   import { auth } from '../stores/auth';
   import { loadDashboardData } from '../stores/data';
   import { hasUnsaved, clearUnsaved } from '../stores/unsaved';
@@ -40,6 +40,11 @@
       id: 'polls',
       label: 'Sondages',
       icon: ChartBar,
+    },
+    {
+      id: 'giveaways',
+      label: 'Giveaways',
+      icon: Gift,
     },
     {
       id: 'moderation',
