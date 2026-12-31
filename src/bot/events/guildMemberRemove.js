@@ -24,17 +24,19 @@ module.exports = {
       console.error('[GuildMemberRemove] Erreur suivi invitation départ :', invErr);
     }
 
+    const unknownInviter = leaveInviteData?.isVanity ? 'le lien du serveur' : 'Inconnu';
+
     const inviterMention = leaveInviteData?.inviter
       ? `<@${leaveInviteData.inviter.id}>`
-      : (leaveInviteData?.inviterId ? `<@${leaveInviteData.inviterId}>` : 'Inconnu');
+      : (leaveInviteData?.inviterId ? `<@${leaveInviteData.inviterId}>` : unknownInviter);
 
     const inviterUsername = leaveInviteData?.inviter
       ? (leaveInviteData.inviter.displayName || leaveInviteData.inviter.username)
-      : 'Inconnu';
+      : unknownInviter;
 
     const inviterTag = leaveInviteData?.inviter
       ? (leaveInviteData.inviter.tag || leaveInviteData.inviter.username)
-      : 'Inconnu';
+      : unknownInviter;
 
     const invitesCount = (leaveInviteData?.totalInvites ?? 0).toString();
 

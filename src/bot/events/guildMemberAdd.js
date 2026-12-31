@@ -31,9 +31,9 @@ module.exports = {
       console.error('[GuildMemberAdd] Erreur suivi invitation :', invErr);
     }
 
-    const inviterMention = inviteData.inviter ? `<@${inviteData.inviter.id}>` : (inviteData.isVanity ? 'URL Personnalisée' : 'Inconnu');
-    const inviterUsername = inviteData.inviter ? (inviteData.inviter.displayName || inviteData.inviter.username) : (inviteData.isVanity ? 'Vanity' : 'Inconnu');
-    const inviterTag = inviteData.inviter ? (inviteData.inviter.tag || inviteData.inviter.username) : (inviteData.isVanity ? 'Vanity' : 'Inconnu');
+    const inviterMention = inviteData.inviter ? `<@${inviteData.inviter.id}>` : (inviteData.isVanity ? 'le lien du serveur' : 'Inconnu');
+    const inviterUsername = inviteData.inviter ? (inviteData.inviter.displayName || inviteData.inviter.username) : (inviteData.isVanity ? 'le lien du serveur' : 'Inconnu');
+    const inviterTag = inviteData.inviter ? (inviteData.inviter.tag || inviteData.inviter.username) : (inviteData.isVanity ? 'le lien du serveur' : 'Inconnu');
     const invitesCount = (inviteData.totalInvites || 0).toString();
     const inviteCodeStr = inviteData.inviteCode || (inviteData.isVanity ? 'Vanity' : 'Inconnu');
 
@@ -153,7 +153,7 @@ module.exports = {
         if (inviteData.inviter) {
           inviteFieldValue = `${inviterMention} (\`${inviteCodeStr}\` • **${invitesCount}** invites)`;
         } else if (inviteData.isVanity) {
-          inviteFieldValue = '🔗 URL Personnalisée (Vanity)';
+          inviteFieldValue = `🔗 Lien du serveur (\`${inviteCodeStr}\` • **${invitesCount}** utilisations)`;
         }
 
         await loggerService.log(client, 'log_discord_member_join', {

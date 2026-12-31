@@ -9,6 +9,8 @@ class InviteService {
     this.guildInvitesCache = new Map();
     // guildId -> number (vanity uses)
     this.vanityUsesCache = new Map();
+    // guildId -> Promise, so that two arrivals are never compared to the same counters
+    this.joinQueues = new Map();
     this.client = null;
   }
 
@@ -93,9 +95,11 @@ class InviteService {
   onInviteDelete(invite) {
     if (!invite || !invite.guild) return;
     const guildId = invite.guild.id;
-    const map = this.guildInvitesCache.get(guildId);
-    if (map) {
-      map.delete(invite.code);
+    // Discord deletes a limited invite as soon as its last use is spent, often before
+    // the member's arrival is received: the entry is kept a moment to recognise it
+    const entry = this.guildInvitesCache.get(guildId)?.get(invite.code);
+    if (entry) {
+      entry.deletedAt = Date.now();
     }
   }
 
@@ -105,7 +109,14 @@ class InviteService {
    * @param {import('discord.js').GuildMember} member
    * @returns {Promise<{ inviter: import('discord.js').User|null, inviterMember: import('discord.js').GuildMember|null, inviteCode: string|null, isVanity: boolean, isFake: boolean, totalInvites: number }>}
    */
-  async findInviterOnJoin(member) {
+  findInviterOnJoin(member) {
+    const previous = this.joinQueues.get(member.guild.id) || Promise.resolve();
+    const next = previous.catch(() => {}).then(() => this.detectInviter(member));
+    this.joinQueues.set(member.guild.id, next);
+    return next;
+  }
+
+  async detectInviter(member) {
     const guild = member.guild;
     const guildId = guild.id;
 
@@ -131,6 +142,8 @@ class InviteService {
         return defaultResult;
       }
 
+      // Without a first snapshot there is nothing to compare the counters with
+      const hasSnapshot = this.guildInvitesCache.has(guildId);
       const cachedInvites = this.guildInvitesCache.get(guildId) || new Map();
       const newInvites = await guild.invites.fetch().catch(err => {
         console.warn(`[InviteService] Erreur récupération invites à l'arrivée:`, err.message);
@@ -141,15 +154,17 @@ class InviteService {
       let usedCode = null;
       let inviterId = null;
       let isVanity = false;
+      let vanityUses = 0;
 
       if (newInvites) {
         // 1. Recherche d'une invitation dont le compteur 'uses' a augmenté
         for (const [code, inv] of newInvites) {
           const cached = cachedInvites.get(code);
-          if (cached && inv.uses > cached.uses) {
+          // An invite missing from the snapshot was created since: any use counts
+          if (hasSnapshot && inv.uses > (cached?.uses ?? 0)) {
             usedInvite = inv;
             usedCode = code;
-            inviterId = inv.inviter ? inv.inviter.id : cached.inviterId;
+            inviterId = inv.inviter ? inv.inviter.id : (cached?.inviterId ?? null);
             break;
           }
         }
@@ -158,7 +173,8 @@ class InviteService {
         if (!usedInvite) {
           for (const [code, cached] of cachedInvites) {
             if (!newInvites.has(code)) {
-              if (cached.maxUses === 1 || (cached.maxUses > 0 && cached.uses + 1 >= cached.maxUses)) {
+              const deletedByHand = cached.deletedAt && Date.now() - cached.deletedAt > 10000;
+              if (!deletedByHand && cached.maxUses > 0 && cached.uses + 1 >= cached.maxUses) {
                 usedCode = code;
                 inviterId = cached.inviterId;
                 break;
@@ -168,21 +184,26 @@ class InviteService {
         }
 
         // 3. Si toujours non trouvée, vérification du Vanity URL
-        if (!usedCode && guild.features.includes('VANITY_URL')) {
-          const cachedVanityUses = this.vanityUsesCache.get(guildId) || 0;
+        if (guild.features.includes('VANITY_URL')) {
+          const cachedVanityUses = this.vanityUsesCache.get(guildId);
           const currentVanity = await guild.fetchVanityData().catch(() => null);
-          if (currentVanity && currentVanity.uses > cachedVanityUses) {
-            isVanity = true;
-            usedCode = currentVanity.code || 'Vanity';
-            this.vanityUsesCache.set(guildId, currentVanity.uses);
+          if (currentVanity) {
+            if (!usedCode && cachedVanityUses !== undefined && currentVanity.uses > cachedVanityUses) {
+              isVanity = true;
+              usedCode = currentVanity.code || 'Vanity';
+              vanityUses = currentVanity.uses;
+            }
+            this.vanityUsesCache.set(guildId, currentVanity.uses || 0);
           }
         }
 
         // Met à jour le cache avec la liste actuelle
         const updatedMap = new Map();
         for (const [code, inv] of newInvites) {
+          // Count one use per arrival: members who joined at the same moment through
+          // the same link still find their own use when their turn comes
           updatedMap.set(code, {
-            uses: inv.uses || 0,
+            uses: code === usedCode ? (cachedInvites.get(code)?.uses ?? 0) + 1 : inv.uses || 0,
             inviterId: inv.inviter ? inv.inviter.id : null,
             maxUses: inv.maxUses || 0,
           });
@@ -203,7 +224,8 @@ class InviteService {
       // Enregistrement en base de données
       let inviterUser = null;
       let inviterMember = null;
-      let totalInvites = 0;
+      // The server link belongs to nobody: its own number of uses is shown instead
+      let totalInvites = vanityUses;
 
       if (inviterId) {
         inviterUser = await this.client.users.fetch(inviterId).catch(() => null);
@@ -219,7 +241,8 @@ class InviteService {
           defaults: { regular: 0, bonus: 0, leaves: 0, fake: 0 },
         });
 
-        if (existingMemberInvite && existingMemberInvite.leftAt) {
+        // A record without an inviter (server link, unknown) has never been credited
+        if (existingMemberInvite && (existingMemberInvite.leftAt || !existingMemberInvite.inviterId)) {
           // Re-join après être parti
           if (existingMemberInvite.inviterId === inviterId) {
             // Même inviteur : on annule le leave comptabilisé précédemment
@@ -305,13 +328,19 @@ class InviteService {
         where: { guildId, userId: member.id },
       });
 
-      if (!memberInvite || !memberInvite.inviterId) {
+      if (!memberInvite) {
         return null;
       }
 
       // Marquer la date de départ
       memberInvite.leftAt = new Date();
       await memberInvite.save();
+
+      if (!memberInvite.inviterId) {
+        return memberInvite.isVanity
+          ? { inviter: null, inviterId: null, isVanity: true, totalInvites: this.vanityUsesCache.get(guildId) ?? 0 }
+          : null;
+      }
 
       // Mettre à jour l'inviteur
       const [userInviteRecord] = await UserInvite.findOrCreate({
